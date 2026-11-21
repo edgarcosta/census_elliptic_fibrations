@@ -1,4 +1,5 @@
 #include "lfunction/lfun.hpp"
+#include "mw/core.hpp"
 #include "models/model.hpp"
 #include "invariants/invariants.hpp"
 #include "records/records.hpp"
@@ -19,6 +20,7 @@ void print_help(std::ostream& output) {
               "Commands:\n"
               "  help        Show this help\n"
               "  invariants  Compute exact K3 invariants\n"
+              "  mw          Search sections and construct a Mordell-Weil lattice\n"
               "  count       Count points on the ordinary cubic families\n\n"
               "Options:\n"
               "  -h, --help                Show this help\n"
@@ -27,6 +29,8 @@ void print_help(std::ostream& output) {
               "Input: one q key pair per line, q=2 or 3, decimal uint64 key.\n"
               "Output: version 1 ASCII CSV compressed with zstd level 9.\n"
               "Smooth everywhere minimal rows receive K3 arithmetic; other cells are unsupported.\n";
+    output << "\nmw reads q key bound rows; output is ASCII JSONL.\n"
+              "Bounds: 0..19 over F_2, 0..6 over F_3. See native/mw/README.md.\n";
     output << "\ncount reads p degree parameter rows.\n"
               "Parameter is an exponent 0 <= e < p^degree-1, or zero for parameter 0.\n"
               "The parameter at exponent e is alpha^e for the retained field polynomial.\n"
@@ -189,6 +193,16 @@ int main(int argc, char* argv[]) {
         if (argument == "help" || argument == "--help" || argument == "-h") {
             print_help(std::cout);
             return 0;
+        }
+    }
+    if (argc >= 2 && std::string_view(argv[1]) == "mw") {
+        if (argc != 2) { std::cerr << "mw accepts no options\n"; return 2; }
+        try {
+            census::mw::run(std::cin, std::cout);
+            return 0;
+        } catch (const std::exception& error) {
+            std::cerr << error.what() << '\n';
+            return 1;
         }
     }
     if (argc >= 2 && std::string_view(argv[1]) == "count") {

@@ -10,6 +10,7 @@ classification, and file routines.
 - `enumeration/f2.m`, `enumeration/f3.m`: characteristic-specific prefix tables and affine fibres with their three loci.
 - `models/minimality.m`: local congruences, nonminimal loci, bad-place certificates and `IsEverywhereMinimal`.
 - `models/classification.m`: generic-fibre kinds, singular/nonregular loci and `FibrationProperties`.
+- `arithmetic/mw_basis.m`: section substitution, Shioda heights, torsion and generation through `FibrationMordellWeilBasis`. See the [index and saturation argument](arithmetic/mw_basis.md).
 - `arithmetic/sha2.m`: ordinary two-descent, the residue pairing and a Sha[2] order filter. The [method and exactness conditions](arithmetic/sha2.md) state the pairing theorem.
 - `enumeration/census.m`: public prefix, orbit-count, equation-count and representative intrinsics with selections.
 - `models/local.m`: bad-place records, full conductors and minimized Frobenius twists through `FibrationLocalData`.

@@ -41,3 +41,6 @@ Executables are built under `build/`: commands in `build/native/` and test
 programs in `build/tests/native/`. Test scratch and comparison output also
 use `build/`. After changing build flags or paths, run `make clean` to remove
 `build/`, or `make -B census-native` to force a rebuild.
+
+The [Mordell-Weil command](mw/README.md) searches sections from a census key
+and an intersection bound, constructs their height lattice and certifies generation.

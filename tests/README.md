@@ -55,6 +55,11 @@ The model comparison also checks local records and signs.
 `native_derived_magma.m` checks nonprime-field controls; derived and candidate
 comparisons check the command and supplied candidate engine.
 The record tests compare compressed bytes and exercise codec validation.
+`mw_basis.m` accepts certified rank-one and rank-two bases, including a
+high-height rank-one basis, and rejects their doubled-generator sublattices.
+`native/native_mw.m` compares exhaustive bounded section sets and height pairings
+with independent Magma roots over both fields. It includes finite poles over F_3
+and poles at infinity over F_2, and recovers three released bases.
 Shared helpers live in `support/` and fixtures in `fixtures/`.
 The runner, Make, and CI use `python3 tests/list_tests.py` to list test
 entries in `tests/`, `tests/native/`, and `tests/compare/`,
