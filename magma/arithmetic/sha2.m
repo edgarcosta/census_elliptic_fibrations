@@ -135,10 +135,11 @@ function local_kummer_lift(aa, r, d, m, mp, infinity, precision)
     error "No local Kummer lift found";
 end function;
 
-intrinsic OrdinaryResiduePairing(E::CrvEll[FldFunRat] : Precision := 180)
+intrinsic OrdinaryResiduePairing(E::CrvEll[FldFunRat] : Precision := 180, Column := 0)
     -> AlgMatElt, RngIntElt, RngIntElt
 {The alternating residue matrix on S_V, followed by f and v, for an ordinary
-census model over GF(2)(t), with completion Precision (default 180)}
+census model over GF(2)(t), with completion Precision (default 180) and
+Column (default 0, all columns; 1 or 2 selects one column when v = 2)}
     require #BaseRing(BaseRing(E)) eq 2 and aInvariants(E)[1] ne 0:
         "E must be ordinary over GF(2)(t)";
     aa := aInvariants(E);
@@ -147,12 +148,16 @@ census model over GF(2)(t), with completion Precision (default 180)}
         "E must have polynomial coefficients of degrees at most 2,4,6,8,12";
     require Type(Precision) eq RngIntElt and Precision ge 2:
         "Precision must be an integer at least 2";
+    require Type(Column) eq RngIntElt and Column in {0, 1, 2}:
+        "Column must be 0, 1 or 2";
     f, v, basis, a, d, r := ordinary_descent_data(E);
+    require Column eq 0 or v eq 2: "A single column requires v = 2";
     M := ZeroMatrix(GF(2), v, v);
     if v le 1 then return M, f, v; end if;
+    columns := Column eq 0 select [1..v] else [Column];
     ms := [];
     hs := [];
-    for b in basis do
+    for b in [basis[j] : j in columns] do
         m, h := global_norm_lift(b, d);
         Append(~ms, m);
         Append(~hs, h);
@@ -172,15 +177,16 @@ census model over GF(2)(t), with completion Precision (default 180)}
         if &and[artin_schreier_root(b, Precision) : b in bl] then continue; end if;
         infinity := Valuation(F!K.1, pl) lt 0;
         local_matrix := ZeroMatrix(GF(2), v, v);
-        for j in [1..v] do
-            l := local_kummer_lift(aa, r, d, ms[j], mp, infinity, Precision);
+        for colidx -> j in columns do
+            l := local_kummer_lift(aa, r, d, ms[colidx], mp, infinity, Precision);
             for i in [1..v] do
                 local_matrix[i, j] := residue_symbol(bl[i], l);
             end for;
-            assert local_matrix[j, j] eq residue_symbol(mp(ms[j]), mp(hs[j]));
+            assert local_matrix[j, j] eq residue_symbol(mp(ms[colidx]), mp(hs[colidx]));
         end for;
         M +:= local_matrix;
     end for;
+    if Column ne 0 then M[Column, 3 - Column] := M[3 - Column, Column]; end if;
     assert M eq Transpose(M);
     assert &and[M[i, i] eq 0 : i in [1..v]];
     return M, f, v;

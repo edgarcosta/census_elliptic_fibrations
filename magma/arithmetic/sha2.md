@@ -19,10 +19,14 @@ on the normalized curve below. It uses Magma's `TwoIsogenySelmerGroups`,
 whose first group is S_V and whose second group is S_F. It checks the
 order, number, and span of the generators before using their representatives.
 
-`OrdinaryResiduePairing(E : Precision := 180)` returns B, f and v.
+`OrdinaryResiduePairing(E : Precision := 180, Column := 0)` returns B, f and v.
 The input coefficients must be polynomials of degrees at most 2,4,6,8,12.
 They need not give irreducible fibres or trivial rational torsion.
 The matrix depends on the Selmer basis; its rank does not.
+The default Column = 0 computes every column. When v = 2, Column = 1
+or 2 computes only that column and recovers the full matrix by alternation.
+This avoids solving a second global norm equation. Other dimensions reject
+a single column: one column does not determine a larger alternating matrix.
 For v <= 1, alternation gives the zero matrix without a local calculation.
 The routine searches for small norm solutions before using `NormEquation`.
 Its local point search uses Magma's current random seed and stops after
@@ -67,8 +71,9 @@ dim Sha(E/K)[2] = f + v - r - 1 - c_E,
 ```
 
 These statements require neither finite Sha nor irreducible fibres.
-The order filter assumes finite Sha and a complete list of candidate orders. It uses only: dimension zero implies odd order, and
-positive dimension d implies divisibility by 2^d.
+The order filter assumes finite Sha and a complete list of candidate orders.
+It uses only: dimension zero implies odd order, and positive dimension d
+implies divisibility by 2^d.
 For example, dimension 2 permits both order 4 and order 16.
 It does not determine the full 2-primary group.
 
@@ -123,11 +128,16 @@ when d is not a square. For square d, take z = b and h = b/sqrt(d).
 The code checks the resulting identity in K.
 
 Kramer's full descent group identifies H^1(L,E[2]) for L = K or K_w
-with classes ((l,m)), with first coordinate multiplicative and second
-coordinate additive. The maps from Frobenius descent and to
+with classes ((l,m)) of pairs in L^* x dL^2. The first coordinate
+multiplies and the second adds. The relations include (l^2,0), (d,0),
+and (g,wp(g)) for nonzero g with wp(g) in dL^2.
+The maps from Frobenius descent and to
 Verschiebung descent are i(l) = ((l,0)) and j((l,m)) = m.
 The full Kummer class of a normalized point is ((x,d/x^2)).
-The relation (g,wp(g)) identifies its class with ((x*g,m)).
+Here wp(g) = d*(h^2 + 1/x^2) lies in dL^2, so the relation
+(g,wp(g)) identifies its class with ((x*g,m)). When both roots are
+nonzero, their ratio lies in dL^2; local orthogonality therefore allows
+either root in the symbol.
 Changing the local point changes the first coordinate by a local
 Frobenius Kummer image. Orthogonality removes that change from the symbol.
 Changing a global lift changes it by a global multiplicative class;
@@ -145,27 +155,31 @@ Kummer images and global squareclasses even outside the support.
 This is the Artin-Schreier reciprocity annihilator identity on P^1;
 including infinity makes the support generate Pic(P^1).
 A class b is in the radical exactly when its local full descent lifts
-admit one global lift satisfying every local Kummer condition. That is im(S_2 -> S_V), proving the rank assertion.
+admit one global lift satisfying every local Kummer condition.
+That is im(S_2 -> S_V), proving the rank assertion.
 
 ## Precision and exactness
 
 There is no fixed precision that guarantees success on every input.
 The default 180 is a starting precision, not an error bound.
-Exactness uses the following finite checks, together with the theorem:
+Exactness uses the following conditions, together with the theorem:
 
-1. Global norm identities hold exactly in K and the representatives span S_V.
-2. Every local Artin-Schreier decision knows the entire negative part and
+1. Magma's `TwoIsogenySelmerGroups` returns the complete S_F and S_V.
+   The generator assertions check a basis of the returned S_V, not
+   completeness of either Selmer group.
+2. Global norm identities hold exactly in K.
+3. Every local Artin-Schreier decision knows the entire negative part and
    constant coefficient: the available absolute precision is at least 1.
    Cancelling even negative exponents leaves an odd principal part and a
    constant trace. Their vanishing is equivalent to local solvability.
-3. A returned root has residual valuation at least N > 0 and is retained
+4. A returned root has residual valuation at least N > 0 and is retained
    with its O(pi^N) term. The exact root differs by a positive-valuation
    correction, since wp is bijective on the maximal ideal.
    Thus a successful quadratic test gives an actual local point.
-4. Every nonzero lift is known beyond its leading term. The computed
+5. Every nonzero lift is known beyond its leading term. The computed
    differential b' dl/l has absolute precision at least 0, so its
    coefficient at pi^-1 is determined, including propagated root errors.
-5. The support is complete. The local diagonal identity holds and the
+6. The support is complete. The local diagonal identity holds and the
    global matrix is symmetric with zero diagonal.
 
 The code enforces these precision checks and raises an error on loss of
@@ -179,7 +193,8 @@ symbol, and does not replace these conditions.
 
 The proof uses K. Kramer, *Two-descent for elliptic curves in
 characteristic two*, Trans. Amer. Math. Soc. 232 (1977), 279-295:
-Section 1, Theorem 3.1, Proposition 3.3, Lemma 3.7 and Proposition 3.8.
+Section 1 (especially Propositions 1.3-1.4), Theorem 3.1,
+Proposition 3.3, Lemma 3.7 and Proposition 3.8.
 [Article](https://doi.org/10.1090/S0002-9947-1977-0441977-X).
 For flat descent and local orthogonality see G. Moehlmann,
 *Computation of Mordell-Weil bases for ordinary elliptic curves in
@@ -187,12 +202,18 @@ characteristic two*, LMS J. Comput. Math. 17, Special issue A (2014),
 1-13, Sections 2-3 and 5, especially Proposition 3.2.
 [Article](https://doi.org/10.1112/S1461157014000175).
 The group order and representative maps follow the
-[Magma handbook](https://magma.maths.usyd.edu.au/magma/handbook/text/1580).
+[Magma handbook][magma-two-descent].
+
+[magma-two-descent]: https://docs.magma-maths.org/v2.30-1/ArithmeticGeometry/EllipticCurvesOverFunctionFields/two-descent.html
 
 `tests/sha2.m` uses literal census rows with a settled order, a shortened
 order list, and a supersingular generic fibre. It also computes residue
-matrices for both defect ranks 0 and 2. The original-model Magma descent
-checks the normalization independently. Three further curves have Sha
-orders 1 and 4 established without this descent; their dimensions detect
-an omitted off-diagonal contribution. These small checks do not rerun
-the census or prove the source ranks and candidate orders.
+matrices for both defect ranks 0 and 2 and compares each single column
+with the full matrix in dimension 2. A square-d case checks a zero
+matrix in dimension 3. Calling the same Magma descent on the original
+model checks that normalization preserves f and v. Four further curves
+have Sha orders 1 and 4 established without this descent. Their implied
+dimensions check the pairing ranks, including rank 2 in dimension 3;
+only the two nonzero-rank controls can detect a lost off-diagonal
+contribution. These small checks do not rerun the census or prove the
+source ranks and candidate orders.
