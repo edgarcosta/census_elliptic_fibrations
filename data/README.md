@@ -12,8 +12,9 @@ Angle ranks come from
 `data/angle-ranks.tsv.gz` at commit `6982b780f0c071fbb21362accb8657a1f66a062d` from
 [the collaborators' angle-rank pull request](https://github.com/Census-of-elliptic-fibrations/Census-of-elliptic-and-quasi-elliptic-K3-surfaces-over-F2/pull/4).
 
-Each file is a gzip-compressed ASCII CSV with a header and LF line endings.
-Counts exclude headers.
+Each file is gzip-compressed ASCII with LF line endings.
+CSV files have a header; JSONL files contain one JSON object per line.
+Counts exclude CSV headers.
 Install git-lfs before cloning to retrieve the files.
 
 | File | Rows | One row per |
@@ -22,6 +23,7 @@ Install git-lfs before cloning to retrieve the files.
 | `f2/l-polynomials.csv.gz` | 180275 | Distinct L-polynomial |
 | `f2/p2-polynomials.csv.gz` | 145986 | Distinct P2 polynomial |
 | `f2/arithmetic.csv.gz` | 1397598 | Census key |
+| `f2/mw-*.jsonl.gz` | 1397598 | Census key, across all shards |
 
 ## Fibrations
 
@@ -102,11 +104,38 @@ A settled order and regulator do not assert that an explicit basis is known.
 For an open split, each candidate n gives the possible regulator `sha_reg/n`.
 A pairing defect is recorded only when the residue pairing was computed.
 
+## Mordell-Weil bases
+
+The Mordell-Weil shards contain 1,236,869 certified bases and 160,729 open rows.
+A basis generates the free quotient of E(F_2(s/t)) by its torsion subgroup.
+Rank and regulator belong to the L-polynomial and arithmetic tables, respectively.
+
+- `key`: Reference to `fibrations.key`, using key encoding version 1 over F_2.
+- `basis_status`: `certified` for a proved basis, or `open` when no basis is recorded.
+- `basis`: Sections as `[x_num,x_den,y_num,y_den]` polynomial codes on the model decoded by `aInvariantsFromKey`, or `null` for an open basis.
+- `gram_upper`: Row-by-row upper triangle of Shioda's height-pairing matrix in basis order, including the diagonal, as reduced rational strings; `null` for an open basis.
+- `torsion_points`: All rational torsion points in the same coordinate encoding, with `[]` for the zero section.
+- `search_bound`: Largest integer b for which a complete search of sections with (P.O) <= b finished. It is `null` in rank zero or when no complete search is recorded.
+- `certification_method`: `rank_zero`, `complete_search_covering_and_saturation`, or `rank_one_height_and_index` for the generation argument; `null` for an open basis.
+
+In the chart t = 1, put u = s/t. A polynomial code is a nonnegative integer
+written as a decimal string: bit i is the coefficient of u^i over F_2.
+For example, `"5"` means 1 + u^2. Each coordinate fraction is reduced,
+and its denominator is nonzero.
+A certified rank-zero row has `basis=[]` and `gram_upper=[]`.
+The Gram determinant is the regulator in `arithmetic.csv.gz`, with value 1
+in rank zero and the same Shioda normalization as above.
+
+Complete-search certificates combine a covering bound with saturation and
+division checks. Rank-one certificates use the section's height and the
+possible regulators to prove that its index is one.
+
 ## Joining the tables
 
 Join each fibration's `L_function_id` and `P2_id` cells to the identically
 named columns in the two polynomial tables.
 Join `arithmetic.key` to `fibrations.key`; both files have the same key order.
+Read the Mordell-Weil shards in filename order for the same sequence of keys.
 IDs are local to this dataset; use the polynomial strings when joining
 to other datasets.
 Fibrations are ordered by numeric census key; polynomial IDs start at 1,

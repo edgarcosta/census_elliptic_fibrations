@@ -1,5 +1,6 @@
 import csv
 import gzip
+import json
 from fractions import Fraction
 from itertools import zip_longest
 from math import isqrt
@@ -7,6 +8,13 @@ from pathlib import Path
 
 
 DATA = Path(__file__).resolve().parents[2] / "data"
+
+
+def mw_rows():
+    for path in sorted((DATA / "f2").glob("mw-*.jsonl.gz")):
+        assert path.stat().st_size < 45000000, path.name
+        with gzip.open(path, "rt", encoding="ascii") as source:
+            yield from map(json.loads, source)
 
 
 def unique_keys(filename, column, polynomial, count):
@@ -27,11 +35,23 @@ def test_f2_census_tables():
     l_keys = unique_keys("l-polynomials.csv.gz", "L_function_id", "L_function", 180275)
     p2_keys = unique_keys("p2-polynomials.csv.gz", "P2_id", "P2", 145986)
     keys = set()
+    certified = 0
     with (gzip.open(DATA / "f2/fibrations.csv.gz", "rt", encoding="ascii", newline="") as source,
           gzip.open(DATA / "f2/arithmetic.csv.gz", "rt", encoding="ascii", newline="") as arithmetic):
-        for row, values in zip_longest(csv.DictReader(source), csv.DictReader(arithmetic)):
-            assert row is not None and values is not None, "arithmetic row count"
+        for row, values, mw in zip_longest(csv.DictReader(source), csv.DictReader(arithmetic), mw_rows()):
+            assert row is not None and values is not None and mw is not None, "table row count"
             assert row["key"] == values["key"], "arithmetic key order"
+            assert int(row["key"]) == mw["key"], "Mordell-Weil key order"
+            assert mw["basis_status"] in ("certified", "open"), mw["key"]
+            if mw["basis_status"] == "certified":
+                certified += 1
+                n = len(mw["basis"])
+                assert len(mw["gram_upper"]) == n*(n+1)//2, mw["key"]
+                assert values["regulator"] and mw["certification_method"], mw["key"]
+                if n == 0:
+                    assert mw["search_bound"] is None, mw["key"]
+            else:
+                assert mw["basis"] is mw["gram_upper"] is mw["certification_method"] is None, mw["key"]
             product = Fraction(values["sha_reg"])
             candidates = [int(n) for n in values["sha_candidates"].split()]
             assert product > 0 and candidates, row["key"]
@@ -64,6 +84,7 @@ def test_f2_census_tables():
             assert row["L_function_id"] in l_keys, (key, "unresolved L_function_id")
             assert row["P2_id"] in p2_keys, (key, "unresolved P2_id")
     assert len(keys) == 1397598, len(keys)
+    assert certified == 1236869, certified
 
 
 if __name__ == "__main__":

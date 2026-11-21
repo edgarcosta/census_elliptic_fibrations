@@ -39,7 +39,8 @@ and saved files. `published_counts.m` checks the printed census numbers;
 `runner.m` checks shell exit status for successful and failing assertions.
 `f2_census_tables.m` checks the committed F_2 tables for unique keys,
 resolved references, expected row counts, and the arithmetic table's products,
-candidate lists and Sha[2] dimensions.
+candidate lists and Sha[2] dimensions. It also checks the Mordell-Weil shards'
+key order, basis and Gram shapes, certified count, and size limit.
 `native/native_build.m` checks the native build, help aliases, rejected
 invocations, build ordering before native tests, and the guard against duplicate
 test basenames.
