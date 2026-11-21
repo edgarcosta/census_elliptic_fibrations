@@ -13,6 +13,7 @@
     invariants/torsion.m
     invariants/invariants.m
     invariants/candidates.m
+    arithmetic/sha2.m
     records/files.m
     records/records.m
     enumeration/census.m

@@ -27,6 +27,11 @@ These tests compare the public interface with independent calculations and data:
   normalization under coordinate changes. `orbit_listing.m` checks disjoint,
   exhaustive representative orbits under independent substitutions on six
   selected fibres. These do not cover all prefixes.
+- `sha2.m` checks literal ordinary Sha[2] refinements and a supersingular
+  case through the public intrinsics. It compares descent on the original
+  equation with the normalized calculation and tests residue ranks against
+  independently established Sha orders, including a quadratic a1 case. See the
+  [theorem and precision conditions](../magma/arithmetic/sha2.md).
 
 The remaining tests check classification fixtures, counts and selections,
 coefficient encodings, coordinate substitutions, affine loci, minimality,
