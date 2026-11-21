@@ -1,5 +1,8 @@
 import csv
 import gzip
+from fractions import Fraction
+from itertools import zip_longest
+from math import isqrt
 from pathlib import Path
 
 
@@ -24,8 +27,37 @@ def test_f2_census_tables():
     l_keys = unique_keys("l-polynomials.csv.gz", "L_function_id", "L_function", 180275)
     p2_keys = unique_keys("p2-polynomials.csv.gz", "P2_id", "P2", 145986)
     keys = set()
-    with gzip.open(DATA / "f2/fibrations.csv.gz", "rt", encoding="ascii", newline="") as source:
-        for row in csv.DictReader(source):
+    with (gzip.open(DATA / "f2/fibrations.csv.gz", "rt", encoding="ascii", newline="") as source,
+          gzip.open(DATA / "f2/arithmetic.csv.gz", "rt", encoding="ascii", newline="") as arithmetic):
+        for row, values in zip_longest(csv.DictReader(source), csv.DictReader(arithmetic)):
+            assert row is not None and values is not None, "arithmetic row count"
+            assert row["key"] == values["key"], "arithmetic key order"
+            product = Fraction(values["sha_reg"])
+            candidates = [int(n) for n in values["sha_candidates"].split()]
+            assert product > 0 and candidates, row["key"]
+            assert candidates == sorted(set(candidates)), row["key"]
+            assert all(n > 0 and isqrt(n)**2 == n for n in candidates), row["key"]
+            assert bool(values["sha_order"]) == bool(values["regulator"]) == bool(values["split_method"]), row["key"]
+            assert bool(values["sha_order"]) == (len(candidates) == 1), row["key"]
+            if values["sha_order"]:
+                order = int(values["sha_order"])
+                assert candidates == [order], row["key"]
+                assert order * Fraction(values["regulator"]) == product, row["key"]
+            dimensions = [int(d) for d in values["sha2_dimensions"].split()]
+            assert values["sha2_status"] in ("", "exact", "not_applicable"), row["key"]
+            assert (values["sha2_status"] == "exact") == bool(dimensions), row["key"]
+            assert (values["sha2_status"] == "not_applicable") == (row["a1"] == "0"), row["key"]
+            if row["key"] == "1073743535":
+                assert tuple(values[n] for n in ("split_method", "sha2_status", "sha2_dimensions",
+                                                "selmer_f", "selmer_v", "pairing_defect")) == (
+                    "sha2_bound", "exact", "0", "2", "0", ""), row["key"]
+            if values["sha2_status"] == "exact":
+                assert len(dimensions) == 1, row["key"]
+            if dimensions:
+                assert dimensions == sorted(set(dimensions)), row["key"]
+                assert all(d >= 0 and d % 2 == 0 for d in dimensions), row["key"]
+                assert all(any(n % 2 == 1 if d == 0 else n % (2**d) == 0
+                               for d in dimensions) for n in candidates), row["key"]
             key = int(row["key"])
             assert key not in keys, ("duplicate fibration", key)
             keys.add(key)

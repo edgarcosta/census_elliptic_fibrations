@@ -4,9 +4,11 @@ These tables describe all 1,397,598 everywhere-minimal elliptic K3 fibrations
 with section over F_2. Equivalence allows changes of Weierstrass coordinates
 and automorphisms of the base, with the zero section fixed.
 
-The values come from `census.csv` at revision
+The fibration and polynomial tables come from the published F_2 census
+repository at revision
 [`9f3e172`](https://github.com/Census-of-elliptic-fibrations/Census-of-elliptic-and-quasi-elliptic-K3-surfaces-over-F2/tree/9f3e1726492b6fc4e440c1b51416efbc3e3d0a0b)
-of the published F_2 census repository, with angle ranks from
+and retain the values in its `census.csv`.
+Angle ranks come from
 `data/angle-ranks.tsv.gz` at commit `6982b780f0c071fbb21362accb8657a1f66a062d` from
 [the collaborators' angle-rank pull request](https://github.com/Census-of-elliptic-fibrations/Census-of-elliptic-and-quasi-elliptic-K3-surfaces-over-F2/pull/4).
 
@@ -19,6 +21,7 @@ Install git-lfs before cloning to retrieve the files.
 | `f2/fibrations.csv.gz` | 1397598 | Census key |
 | `f2/l-polynomials.csv.gz` | 180275 | Distinct L-polynomial |
 | `f2/p2-polynomials.csv.gz` | 145986 | Distinct P2 polynomial |
+| `f2/arithmetic.csv.gz` | 1397598 | Census key |
 
 ## Fibrations
 
@@ -61,10 +64,49 @@ assert W eq [R | 0, 0, t^6, 0, s^7*t^5];
 - `br_disc`: Order of the Brauer group times the absolute discriminant of the Neron-Severi lattice over F_2.
 - `pts_F2`, `pts_F4`, `pts_F8`, `pts_F16`, `pts_F32`: Numbers of points of the smooth K3 surface over F_2, F_4, F_8, F_16, F_32, respectively.
 
+## Arithmetic
+
+The arithmetic table combines the product #Sha * Reg with lattice constraints,
+complete section searches, certified Mordell-Weil bases, ordinary two-descent,
+and cyclotomic Artin-Tate exclusions.
+The [two-descent and pairing theorem](../magma/arithmetic/sha2.md) describes
+the ordinary Sha[2] calculation.
+Integers are exact, rationals are reduced strings, and lists use spaces.
+An empty cell means unknown, except in the Sha[2] and Selmer columns, which
+record the two-descent: there it means no descent result is recorded.
+The Sha candidates may already determine Sha[2] in such rows.
+The status `not_applicable` marks supersingular generic fibres.
+
+- `key`: Reference to `fibrations.key`, identifying the same elliptic curve over F_2(s/t).
+- `sha_reg`: The product #Sha(E/F_2(s/t)) * Reg(E/F_2(s/t)), determined by the L-polynomial, torsion, and fibre Tamagawa numbers.
+- `sha_candidates`: Increasing list of the remaining possible orders of Sha, each a positive square integer.
+- `sha_order`: The order of Sha when the candidate list is a singleton.
+- `regulator`: The determinant of Shioda's height pairing on a Mordell-Weil basis, where <P,P> = 4 + 2(P.O) minus the fibre corrections. It equals `sha_reg/sha_order` and is 1 in rank zero.
+- `sha2_status`: `exact` for a singleton dimension list or `not_applicable` for a supersingular generic fibre.
+- `sha2_dimensions`: The F_2-dimension of Sha[2] given by two-descent, as a one-element list, including `0`; empty when no descent result is recorded.
+- `selmer_f`: F_2-dimension of the Frobenius Selmer group Sel^F(E).
+- `selmer_v`: F_2-dimension of the Verschiebung Selmer group Sel^V(E^(2)).
+- `pairing_defect`: The computed residue-pairing rank c_E = dim coker(Sel^2(E) -> Sel^V(E^(2))).
+- `split_method`: The argument that settled the Sha order: `constraints`, `height_bounds`, `basis`, `sha2_bound`, `sha2_residue`, or `cyclotomic`.
+
+Shioda's pairing has no log 2 factor. For key 5242880, the rank is 1 and
+the generator has height 7/2 = 4 + 2*0 - 1/2.
+The correction 1/2 comes from a type III fibre.
+
+Here `basis` means a certified Mordell-Weil basis, whose regulator fixes the order;
+`constraints` means lattice integrality and determinant constraints;
+`height_bounds` also uses complete section searches.
+The methods `sha2_bound` and `sha2_residue` use Selmer bounds and the residue
+pairing, respectively; `cyclotomic` uses Artin-Tate over constant extensions.
+A settled order and regulator do not assert that an explicit basis is known.
+For an open split, each candidate n gives the possible regulator `sha_reg/n`.
+A pairing defect is recorded only when the residue pairing was computed.
+
 ## Joining the tables
 
 Join each fibration's `L_function_id` and `P2_id` cells to the identically
 named columns in the two polynomial tables.
+Join `arithmetic.key` to `fibrations.key`; both files have the same key order.
 IDs are local to this dataset; use the polynomial strings when joining
 to other datasets.
 Fibrations are ordered by numeric census key; polynomial IDs start at 1,

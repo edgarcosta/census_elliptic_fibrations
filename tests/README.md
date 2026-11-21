@@ -38,7 +38,8 @@ coefficient encodings, coordinate substitutions, affine loci, minimality,
 and saved files. `published_counts.m` checks the printed census numbers;
 `runner.m` checks shell exit status for successful and failing assertions.
 `f2_census_tables.m` checks the committed F_2 tables for unique keys,
-resolved references and expected row counts.
+resolved references, expected row counts, and the arithmetic table's products,
+candidate lists and Sha[2] dimensions.
 `native/native_build.m` checks the native build, help aliases, rejected
 invocations, build ordering before native tests, and the guard against duplicate
 test basenames.
