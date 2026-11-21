@@ -1,10 +1,12 @@
-# F_2 elliptic K3 census
+# F_2 elliptic and quasi-elliptic K3 census
 
 These tables describe all 1,397,598 everywhere-minimal elliptic K3 fibrations
 with section over F_2. Equivalence allows changes of Weierstrass coordinates
 and automorphisms of the base, with the zero section fixed.
+The quasi-elliptic table records the 680 everywhere-minimal quasi-elliptic
+K3 fibrations with section over F_2 under the same equivalence.
 
-The fibration and polynomial tables come from the published F_2 census
+The elliptic fibration and polynomial rows come from the published F_2 census
 repository at revision
 [`9f3e172`](https://github.com/Census-of-elliptic-fibrations/Census-of-elliptic-and-quasi-elliptic-K3-surfaces-over-F2/tree/9f3e1726492b6fc4e440c1b51416efbc3e3d0a0b)
 and retain the values in its `census.csv`.
@@ -21,9 +23,10 @@ Install git-lfs before cloning to retrieve the files.
 | --- | ---: | --- |
 | `f2/fibrations.csv.gz` | 1397598 | Census key |
 | `f2/l-polynomials.csv.gz` | 180275 | Distinct L-polynomial |
-| `f2/p2-polynomials.csv.gz` | 145986 | Distinct P2 polynomial |
+| `f2/p2-polynomials.csv.gz` | 145988 | Distinct P2 polynomial |
 | `f2/arithmetic.csv.gz` | 1397598 | Census key |
 | `f2/mw-*.jsonl.gz` | 1397598 | Census key, across all shards |
+| `f2/quasi-elliptic.jsonl.gz` | 680 | Quasi-elliptic census key |
 
 ## Fibrations
 
@@ -130,6 +133,48 @@ Complete-search certificates combine a covering bound with saturation and
 division checks. Rank-one certificates use the section's height and the
 possible regulators to prove that its index is one.
 
+## Quasi-elliptic fibrations
+
+The quasi-elliptic rows come from `data/quasi-elliptic-records.jsonl` at revision
+[`6982b78`](https://github.com/Census-of-elliptic-fibrations/Census-of-elliptic-and-quasi-elliptic-K3-surfaces-over-F2/tree/6982b780f0c071fbb21362accb8657a1f66a062d).
+Extraction keeps the fields below, renames `section_group` and `sigma`,
+and replaces each P2 polynomial with its reference.
+Places and fibre data refer to the equation decoded from `key`.
+Unknown values are JSON `null`; all fields in this release are known.
+
+- `key`: F_2 integer key ([encoding](../docs/keys.md#integer-keys)); `aInvariantsFromKey` decodes it to [0, 0, 0, A, B].
+- `P2_ref`: Reference to `P2_id` in `p2-polynomials.csv.gz`, shared with the elliptic census.
+- `fibres`: Closed reducible fibres, with the place, Kodaira type, and root-lattice data described below.
+- `rational_sections`: Number of sections over F_2(s/t), including the zero section.
+- `rational_points`: All sections over F_2(s/t) as `[x_num,x_den,y_num,y_den]` polynomial codes, using the Mordell-Weil encoding above; `[]` denotes the zero section.
+- `rational_section_group`: Cyclic factor orders of the finite section group over F_2(s/t); `[]` denotes the trivial group.
+- `geometric_section_group`: Cyclic factor orders of the section group after extending the constant field to an algebraic closure of F_2.
+- `artin_invariant`: Artin invariant sigma, defined by disc NS(Xbar) = -2^(2*sigma).
+- `rational_ns_discriminant`: Signed discriminant of the Neron-Severi lattice over F_2.
+- `geometric_ns_discriminant`: Signed discriminant of the Neron-Severi lattice over an algebraic closure of F_2.
+- `brauer_order`: Order of the Brauer group of the smooth K3 surface over F_2.
+
+Each fibre record uses the chart u = s/t and has these fields:
+
+- `place`: Monic irreducible polynomial in u, or `infinity` for t = 0.
+- `kodaira`: Kodaira symbol of the resolved fibre.
+- `cycles`: Cycle lengths of residue-field Frobenius on the simple roots of the fibre root lattice.
+- `invariant_root_discriminant`: Positive discriminant of the sublattice fixed by residue-field Frobenius, before scaling by the place degree.
+- `c_v`: Number of residue-field rational points of the fibre component group.
+
+The sum of `cycles` is the multiplicity of the place in
+A*(dA/du)^2 + (dB/du)^2, homogenized to degree 20.
+Here y^2 = x^3 + A*x + B is the equation decoded from `key` in u = s/t.
+The Kodaira symbol determines the ADE type and discriminant of the root lattice.
+
+Both section groups are elementary abelian 2-groups.
+Their orders are the products of the listed cyclic factors.
+The P2 table stores the Picard ranks, formal Brauer height, point counts,
+and product `brauer_order * abs(rational_ns_discriminant)` once per polynomial.
+P2 IDs 1 through 145986 belong to the elliptic census.
+IDs 145987 and 145988 supply the two additional quasi-elliptic polynomials.
+The discriminants alone do not specify integral Neron-Severi lattices.
+
 ## Joining the tables
 
 Join each fibration's `L_function_id` and `P2_id` cells to the identically
@@ -138,8 +183,10 @@ Join `arithmetic.key` to `fibrations.key`; both files have the same key order.
 Read the Mordell-Weil shards in filename order for the same sequence of keys.
 IDs are local to this dataset; use the polynomial strings when joining
 to other datasets.
-Fibrations are ordered by numeric census key; polynomial IDs start at 1,
-ordered by coefficient count, then by the integer coefficient tuple.
+Fibrations are ordered by numeric census key.
+Elliptic polynomial IDs start at 1, ordered by coefficient count, then by the
+integer coefficient tuple. Additional quasi-elliptic P2 IDs follow those original IDs.
+Join each quasi-elliptic row's `P2_ref` to `p2-polynomials.P2_id`.
 
 To reconstruct the original 18-column table, run this Python code from the
 repository root. It writes `census.csv` in fibration order and omits the

@@ -41,6 +41,9 @@ and saved files. `published_counts.m` checks the printed census numbers;
 resolved references, expected row counts, and the arithmetic table's products,
 candidate lists and Sha[2] dimensions. It also checks the Mordell-Weil shards'
 key order, basis and Gram shapes, certified count, and size limit.
+For quasi-elliptic rows it checks section counts and coordinate shapes,
+the Artin-invariant discriminant formula, and the referenced P2 row's
+geometric Picard rank and Brauer-discriminant product.
 `native/native_build.m` checks the native build, help aliases, rejected
 invocations, build ordering before native tests, and the guard against duplicate
 test basenames.

@@ -3,7 +3,7 @@ import gzip
 import json
 from fractions import Fraction
 from itertools import zip_longest
-from math import isqrt
+from math import isqrt, prod
 from pathlib import Path
 
 
@@ -17,14 +17,14 @@ def mw_rows():
             yield from map(json.loads, source)
 
 
-def unique_keys(filename, column, polynomial, count):
-    keys = set()
+def unique_rows(filename, column, polynomial, count):
+    keys = {}
     polynomials = set()
     with gzip.open(DATA / "f2" / filename, "rt", encoding="ascii", newline="") as source:
         for row in csv.DictReader(source):
             key = row[column]
             assert key not in keys, (filename, "duplicate", key)
-            keys.add(key)
+            keys[key] = row
             assert row[polynomial] not in polynomials, (filename, "duplicate polynomial", key)
             polynomials.add(row[polynomial])
     assert len(keys) == count, (filename, len(keys), count)
@@ -32,8 +32,8 @@ def unique_keys(filename, column, polynomial, count):
 
 
 def test_f2_census_tables():
-    l_keys = unique_keys("l-polynomials.csv.gz", "L_function_id", "L_function", 180275)
-    p2_keys = unique_keys("p2-polynomials.csv.gz", "P2_id", "P2", 145986)
+    l_keys = set(unique_rows("l-polynomials.csv.gz", "L_function_id", "L_function", 180275))
+    p2_rows = unique_rows("p2-polynomials.csv.gz", "P2_id", "P2", 145988)
     keys = set()
     certified = 0
     with (gzip.open(DATA / "f2/fibrations.csv.gz", "rt", encoding="ascii", newline="") as source,
@@ -82,9 +82,25 @@ def test_f2_census_tables():
             assert key not in keys, ("duplicate fibration", key)
             keys.add(key)
             assert row["L_function_id"] in l_keys, (key, "unresolved L_function_id")
-            assert row["P2_id"] in p2_keys, (key, "unresolved P2_id")
+            assert row["P2_id"] in p2_rows, (key, "unresolved P2_id")
     assert len(keys) == 1397598, len(keys)
     assert certified == 1236869, certified
+    with gzip.open(DATA / "f2/quasi-elliptic.jsonl.gz", "rt", encoding="ascii") as source:
+        quasi = [json.loads(line) for line in source]
+    assert len(quasi) == len({r["key"] for r in quasi}) == 680
+    assert [r["key"] for r in quasi] == sorted(r["key"] for r in quasi)
+    for row in quasi:
+        assert row["key"] not in keys and str(row["P2_ref"]) in p2_rows, row["key"]
+        p2 = p2_rows[str(row["P2_ref"])]
+        assert row["rational_sections"] == prod(row["rational_section_group"]), row["key"]
+        points = row["rational_points"]
+        assert len(points) == len({tuple(point) for point in points}) == row["rational_sections"], row["key"]
+        assert [] in points and all(not point or len(point) == 4 for point in points), row["key"]
+        assert all(code.isdecimal() for point in points for code in point), row["key"]
+        assert all(int(point[1]) and int(point[3]) for point in points if point), row["key"]
+        assert row["geometric_ns_discriminant"] == -2**(2*row["artin_invariant"]), row["key"]
+        assert row["brauer_order"] * abs(row["rational_ns_discriminant"]) == int(p2["br_disc"]), row["key"]
+        assert p2["rho_geom"] == "22" and row["fibres"], row["key"]
 
 
 if __name__ == "__main__":
