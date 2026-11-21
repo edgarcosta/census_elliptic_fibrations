@@ -53,10 +53,11 @@ a procedure, assert on its results and keep successful scenarios silent. Run the
 test commands in `README.md` from the root of the checkout under test, with
 that checkout's `spec` as the only copy of the package attached.
 
-Store census data and fixtures with Git LFS, including the matching paths in
-`.gitattributes`. Record the source revision, extraction procedure and
-comparison limits beside each fixture. A file checksum establishes byte
-integrity; a mathematical comparison establishes what the data represents.
+Store fixtures with Git LFS, adding their paths to `.gitattributes`.
+Store every data file under `data/` gzip-compressed, so that `.gitattributes`
+puts it in Git LFS. Record the source revision, extraction procedure and
+comparison limits beside each table or fixture. A file checksum establishes
+byte integrity; a mathematical comparison establishes what the data represents.
 
 ## Project wording
 
