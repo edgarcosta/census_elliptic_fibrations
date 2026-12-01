@@ -36,6 +36,7 @@ def test_f2_census_tables():
     p2_rows = unique_rows("p2-polynomials.csv.gz", "P2_id", "P2", 145988)
     keys = set()
     certified = 0
+    exclusions = 0
     with (gzip.open(DATA / "f2/fibrations.csv.gz", "rt", encoding="ascii", newline="") as source,
           gzip.open(DATA / "f2/arithmetic.csv.gz", "rt", encoding="ascii", newline="") as arithmetic):
         for row, values, mw in zip_longest(csv.DictReader(source), csv.DictReader(arithmetic), mw_rows()):
@@ -44,6 +45,7 @@ def test_f2_census_tables():
             assert int(row["key"]) == mw["key"], "Mordell-Weil key order"
             assert mw["basis_status"] in ("certified", "open"), mw["key"]
             if mw["basis_status"] == "certified":
+                assert "kind" not in mw, mw["key"]
                 certified += 1
                 n = len(mw["basis"])
                 assert len(mw["gram_upper"]) == n*(n+1)//2, mw["key"]
@@ -52,6 +54,11 @@ def test_f2_census_tables():
                     assert mw["search_bound"] is None, mw["key"]
             else:
                 assert mw["basis"] is mw["gram_upper"] is mw["certification_method"] is None, mw["key"]
+            if "kind" in mw:
+                assert mw["kind"] == "decided-by-exclusion-generator-open", mw["key"]
+                assert mw["basis_status"] == "open" and values["sha_order"], mw["key"]
+                assert values["split_method"] == "rank-one-exclusion-generator-open-v1", mw["key"]
+                exclusions += 1
             product = Fraction(values["sha_reg"])
             candidates = [int(n) for n in values["sha_candidates"].split()]
             assert product > 0 and candidates, row["key"]
@@ -84,7 +91,8 @@ def test_f2_census_tables():
             assert row["L_function_id"] in l_keys, (key, "unresolved L_function_id")
             assert row["P2_id"] in p2_rows, (key, "unresolved P2_id")
     assert len(keys) == 1397598, len(keys)
-    assert certified == 1236869, certified
+    assert certified == 1290472, certified
+    assert exclusions == 475, exclusions
     with gzip.open(DATA / "f2/quasi-elliptic.jsonl.gz", "rt", encoding="ascii") as source:
         quasi = [json.loads(line) for line in source]
     assert len(quasi) == len({r["key"] for r in quasi}) == 680

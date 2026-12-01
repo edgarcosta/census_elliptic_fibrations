@@ -92,7 +92,7 @@ The status `not_applicable` marks supersingular generic fibres.
 - `selmer_f`: F_2-dimension of the Frobenius Selmer group Sel^F(E).
 - `selmer_v`: F_2-dimension of the Verschiebung Selmer group Sel^V(E^(2)).
 - `pairing_defect`: The computed residue-pairing rank c_E = dim coker(Sel^2(E) -> Sel^V(E^(2))).
-- `split_method`: The argument that settled the Sha order: `constraints`, `height_bounds`, `basis`, `sha2_bound`, `sha2_residue`, or `cyclotomic`.
+- `split_method`: The argument that settled the Sha order: `constraints`, `height_bounds`, `basis`, `sha2_bound`, `sha2_residue`, `cyclotomic`, or `rank-one-exclusion-generator-open-v1`.
 
 Shioda's pairing has no log 2 factor. For key 5242880, the rank is 1 and
 the generator has height 7/2 = 4 + 2*0 - 1/2.
@@ -109,7 +109,8 @@ A pairing defect is recorded only when the residue pairing was computed.
 
 ## Mordell-Weil bases
 
-The Mordell-Weil shards contain 1,236,869 certified bases and 160,729 open rows.
+The Mordell-Weil shards contain 1,290,472 certified bases and 107,126 open rows.
+Of the open rows, 475 have an exact Sha order and regulator proved by exclusion.
 A basis generates the free quotient of E(F_2(s/t)) by its torsion subgroup.
 Rank and regulator belong to the L-polynomial and arithmetic tables, respectively.
 
@@ -119,7 +120,11 @@ Rank and regulator belong to the L-polynomial and arithmetic tables, respectivel
 - `gram_upper`: Row-by-row upper triangle of Shioda's height-pairing matrix in basis order, including the diagonal, as reduced rational strings; `null` for an open basis.
 - `torsion_points`: All rational torsion points in the same coordinate encoding, with `[]` for the zero section.
 - `search_bound`: Largest integer b for which a complete search of sections with (P.O) <= b finished. It is `null` in rank zero or when no complete search is recorded.
-- `certification_method`: `rank_zero`, `complete_search_covering_and_saturation`, or `rank_one_height_and_index` for the generation argument; `null` for an open basis.
+- `certification_method`: `rank_zero`, `complete_search_covering_and_saturation`,
+  `rank_one_height_and_index`, or `external-f2-magma-audit-v1` for the generation
+  argument; `null` for an open basis.
+- `kind`: Present as `decided-by-exclusion-generator-open` when an audited
+  exclusion decides Sha and the regulator while the basis remains open.
 
 In the chart t = 1, put u = s/t. A polynomial code is a nonnegative integer
 written as a decimal string: bit i is the coefficient of u^i over F_2.
@@ -132,6 +137,20 @@ in rank zero and the same Shioda normalization as above.
 Complete-search certificates combine a covering bound with saturation and
 division checks. Rank-one certificates use the section's height and the
 possible regulators to prove that its index is one.
+External bases use `certification_method=external-f2-magma-audit-v1` after
+independent Magma checks of the equations, height pairing, and saturation.
+The external importer is fixed at revision
+`774f152c703a6e2c75e08791ce2c88c45c377096` for this release.
+Exclusion records keep `basis_status=open`, `basis=null`, and `gram_upper=null`.
+Their exact Sha order and regulator belong to `arithmetic.csv.gz`.
+
+`production/merge_f2_release.py` merges refinements verified by the external
+importer's `production/search_f2.py` into an existing release.
+Its `--mapping` CSV files give the package key, collaborator key, and coordinate
+change; `--refinements` supplies unique audited records.
+The mapping columns are `our_key`, `upstream_key`, `M`, `p`, `w`, and `n_smooth_min`.
+It transports the sections, retains the shard boundaries, updates arithmetic,
+and writes counts to `--summary`. Run it with `--help` for the required paths.
 
 ## Quasi-elliptic fibrations
 

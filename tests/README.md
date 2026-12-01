@@ -44,6 +44,9 @@ key order, basis and Gram shapes, certified count, and size limit.
 For quasi-elliptic rows it checks section counts and coordinate shapes,
 the Artin-invariant discriminant formula, and the referenced P2 row's
 geometric Picard rank and Brauer-discriminant product.
+`f2_release_merge.m` checks the release merger through its command-line interface:
+coordinate transport, preservation of existing rows, and separate exclusion records.
+It also checks that adding a basis removes the generator-open record kind.
 `native/native_build.m` checks the native build, help aliases, rejected
 invocations, build ordering before native tests, and the guard against duplicate
 test basenames.
