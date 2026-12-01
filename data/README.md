@@ -111,6 +111,7 @@ A pairing defect is recorded only when the residue pairing was computed.
 
 The Mordell-Weil shards contain 1,310,692 certified bases and 86,906 open rows.
 Of the open rows, 475 have an exact Sha order and regulator proved by exclusion.
+There are 910 open Sha and regulator splits.
 A basis generates the free quotient of E(F_2(s/t)) by its torsion subgroup.
 Rank and regulator belong to the L-polynomial and arithmetic tables, respectively.
 
@@ -137,20 +138,52 @@ in rank zero and the same Shioda normalization as above.
 Complete-search certificates combine a covering bound with saturation and
 division checks. Rank-one certificates use the section's height and the
 possible regulators to prove that its index is one.
-External bases use `certification_method=external-f2-magma-audit-v1` after
-independent Magma checks of the equations, height pairing, and saturation.
-The external importer is fixed at revision
-`774f152c703a6e2c75e08791ce2c88c45c377096` for this release.
+The 73,823 rows with `certification_method=external-f2-magma-audit-v1` contain
+bases found by external section searches and independently verified in Magma.
 Exclusion records keep `basis_status=open`, `basis=null`, and `gram_upper=null`.
 Their exact Sha order and regulator belong to `arithmetic.csv.gz`.
 
-`production/merge_f2_release.py` merges refinements verified by the external
-importer's `production/search_f2.py` into an existing release.
-Its `--mapping` CSV files give the package key, collaborator key, and coordinate
-change; `--refinements` supplies unique audited records.
-The mapping columns are `our_key`, `upstream_key`, `M`, `p`, `w`, and `n_smooth_min`.
-It transports the sections, retains the shard boundaries, updates arithmetic,
-and writes counts to `--summary`. Run it with `--help` for the required paths.
+Every certified basis can be checked with `FibrationMordellWeilBasis` in
+[`magma/arithmetic/mw_basis.m`](../magma/arithmetic/mw_basis.m).
+It checks the equation, rank, height pairing, torsion, and saturation;
+the [verifier documentation](../magma/arithmetic/mw_basis.md) gives the index argument.
+From the repository root, define this shell function to read the committed shards
+and check each selected basis and its stored Gram matrix:
+
+```sh
+set -o pipefail
+verify_f2_bases() {
+    python3 -I - "$@" <<'PY' | magma -bn
+import gzip
+import json
+import sys
+from pathlib import Path
+
+key = int(sys.argv[1]) if len(sys.argv) > 1 else None
+print('SetQuitOnError(true); SetNthreads(1); AttachSpec("spec");')
+count = 0
+for path in sorted(Path("data/f2").glob("mw-*.jsonl.gz")):
+    with gzip.open(path, "rt", encoding="ascii") as source:
+        for row in map(json.loads, source):
+            if row["basis_status"] != "certified" or key not in (None, row["key"]):
+                continue
+            basis = [[int(code) for code in point] for point in row["basis"]]
+            gram = ", ".join(row["gram_upper"])
+            print(f'valid, result := FibrationMordellWeilBasis(2, {row["key"]}, {basis});')
+            print('assert valid;')
+            print('assert [Rationals() | result`Gram[i, j] : '
+                  'j in [i..Ncols(result`Gram)], i in [1..Nrows(result`Gram)]] '
+                  f'eq [Rationals() | {gram}];')
+            count += 1
+assert count == (1310692 if key is None else 1), count
+print('quit;')
+PY
+}
+verify_f2_bases 4260000
+```
+
+The last command checks one row. Run `verify_f2_bases` without an argument
+to check all 1,310,692 certified rows; exact saturation can be expensive.
 
 ## Quasi-elliptic fibrations
 
