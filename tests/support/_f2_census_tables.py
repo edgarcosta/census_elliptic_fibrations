@@ -1,3 +1,4 @@
+import ast
 import csv
 import gzip
 import json
@@ -29,6 +30,14 @@ def unique_rows(filename, column, polynomial, count):
             polynomials.add(row[polynomial])
     assert len(keys) == count, (filename, len(keys), count)
     return keys
+
+
+def check_readme_basis_count(certified):
+    readme = DATA / "README.md"
+    code = readme.read_text(encoding="ascii").split("<<'PY' | magma -bn\n", 1)[1].split("\nPY\n", 1)[0]
+    assertion = next(node for node in ast.parse(code).body if isinstance(node, ast.Assert))
+    exec(compile(ast.Module(body=[assertion], type_ignores=[]), str(readme), "exec"),
+         {"count": certified, "key": None})
 
 
 def test_f2_census_tables():
@@ -92,6 +101,7 @@ def test_f2_census_tables():
             assert row["P2_id"] in p2_rows, (key, "unresolved P2_id")
     assert len(keys) == 1397598, len(keys)
     assert certified == 1326178, certified
+    check_readme_basis_count(certified)
     assert exclusions == 475, exclusions
     with gzip.open(DATA / "f2/quasi-elliptic.jsonl.gz", "rt", encoding="ascii") as source:
         quasi = [json.loads(line) for line in source]

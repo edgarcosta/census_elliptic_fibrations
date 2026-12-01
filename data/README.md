@@ -138,7 +138,7 @@ in rank zero and the same Shioda normalization as above.
 Complete-search certificates combine a covering bound with saturation and
 division checks. Rank-one certificates use the section's height and the
 possible regulators to prove that its index is one.
-The 73,823 rows with `certification_method=external-f2-magma-audit-v1` contain
+The 89,309 rows with `certification_method=external-f2-magma-audit-v1` contain
 bases found by external section searches and independently verified in Magma.
 Exclusion records keep `basis_status=open`, `basis=null`, and `gram_upper=null`.
 Their exact Sha order and regulator belong to `arithmetic.csv.gz`.
@@ -175,7 +175,7 @@ for path in sorted(Path("data/f2").glob("mw-*.jsonl.gz")):
                   'j in [i..Ncols(result`Gram)], i in [1..Nrows(result`Gram)]] '
                   f'eq [Rationals() | {gram}];')
             count += 1
-assert count == (1310692 if key is None else 1), count
+assert count == (1326178 if key is None else 1), count
 print('quit;')
 PY
 }
@@ -183,7 +183,7 @@ verify_f2_bases 4260000
 ```
 
 The last command checks one row. Run `verify_f2_bases` without an argument
-to check all 1,310,692 certified rows; exact saturation can be expensive.
+to check all 1,326,178 certified rows; exact saturation can be expensive.
 
 ## Quasi-elliptic fibrations
 
