@@ -5,13 +5,16 @@ dependencies](../../native/README.md), Python 3.11 or later, and GNU parallel.
 
 The package enumerates all six F_2 cells using `FibrationRepresentativeKeys`.
 The smooth, everywhere minimal population contains 1,397,598 distinct keys.
-`tests/fixtures/published-f2/sources.json` pins the population SHA-256 over sorted keys,
+`tests/compare/full_f2.py` pins the population SHA-256 over sorted keys,
 each encoded as a four-byte little-endian unsigned integer without a header.
 The other five cell counts are 4,134, 680, 38, 7 and 11.
 
-The published `census.csv.zip` contains 1,249,569 rows. The test downloads it
-from the public revision pinned in `sources.json` and verifies both archive
-and CSV hashes before reading rows. The key population is generated during the check.
+The comparison reads all 1,397,598 rows from the committed
+`data/f2/fibrations.csv.gz`, joining `L_function_id` and `P2_id` to
+`l-polynomials.csv.gz` and `p2-polynomials.csv.gz` in the same directory.
+The [data documentation](../../data/README.md) records their source and encoding.
+The test makes no network requests. It generates the package's key population
+independently during the check.
 
 ## Coordinate changes
 
@@ -56,8 +59,8 @@ coverage and agreement counts.
 `unmatched-published.csv` and `unmatched-native.csv` record every unmatched
 row, including an empty file with a header when appropriate.
 `disagreements.csv` records every differing field. The expected outcome is
-zero unmatched published rows and 148,029 unmatched native rows. The published
-archive omits those native rows, so they receive only the identity checks.
+zero unmatched published or native rows, with all 17 fields compared on all
+1,397,598 rows. The summary records SHA-256 hashes of the three committed tables.
 
 CI uploads the summary, correspondence, unmatched rows, disagreements and logs
 when the full-comparison job fails.

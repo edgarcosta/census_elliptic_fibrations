@@ -2,16 +2,14 @@ import collections
 import csv
 from fractions import Fraction
 import hashlib
+import gzip
 import io
 import json
 import math
 import os
 import sqlite3
-import shutil
 import struct
 import subprocess
-import zipfile
-import urllib.request
 
 import sys
 from pathlib import Path
@@ -23,9 +21,10 @@ from local import check_identities as check_local
 from lfun import check_identities as check_lfun
 
 
-DATA = ROOT / "tests/fixtures/published-f2"
+DATA = ROOT / "data/f2"
 OUT = ROOT / "build/full-f2"
-ARCHIVE = OUT / "census.csv.zip"
+ROW_COUNT = 1397598
+POPULATION_SHA256 = "b9e9e716af49399c595ee318a63a14996e1db03f138b7af85526d8c7ec960065"
 A1_CLASS = {0: "zero", 1: "square", 4: "square", 5: "square",
             2: "split", 3: "split", 6: "split", 7: "irreducible"}
 SHARED = ("a1", "mw_torsion", "singular_fibres", "L_function", "L_sign",
@@ -40,9 +39,15 @@ def digest(path):
 
 
 def published_rows():
-    with zipfile.ZipFile(ARCHIVE) as archive:
-        with archive.open("census.csv") as source:
-            yield from csv.DictReader(io.TextIOWrapper(source, encoding="ascii"))
+    tables = []
+    for filename, column in (("l-polynomials.csv.gz", "L_function_id"),
+                             ("p2-polynomials.csv.gz", "P2_id")):
+        with gzip.open(DATA / filename, "rt", encoding="ascii", newline="") as source:
+            tables.append({row[column]: row for row in csv.DictReader(source)})
+    lpolynomials, p2polynomials = tables
+    with gzip.open(DATA / "fibrations.csv.gz", "rt", encoding="ascii", newline="") as source:
+        for row in csv.DictReader(source):
+            yield row | lpolynomials[row["L_function_id"]] | p2polynomials[row["P2_id"]]
 
 
 def published_values(row):
@@ -156,15 +161,6 @@ def check_batch(batch):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    manifest = json.loads((DATA / "sources.json").read_text())
-    repository = manifest["archive_source"].removeprefix("https://github.com/")
-    url = f"https://raw.githubusercontent.com/{repository}/{manifest['source_commit']}/census.csv.zip"
-    with urllib.request.urlopen(url) as source, ARCHIVE.open("wb") as destination:
-        shutil.copyfileobj(source, destination)
-    assert digest(ARCHIVE) == manifest["archive_sha256"], "census archive hash"
-    with zipfile.ZipFile(ARCHIVE) as archive:
-        with archive.open("census.csv") as source:
-            assert hashlib.file_digest(source, "sha256").hexdigest() == manifest["csv_sha256"]
     keypath = OUT / "representatives.csv"
     with (OUT / "magma.log").open("w") as log:
         subprocess.run([os.environ.get("MAGMA", "magma"), "-bn", f"keypath:={keypath}",
@@ -176,15 +172,15 @@ def main():
             if row["cell"] == "0":
                 keys.append(int(row["key"]))
     keys.sort()
-    assert len(keys) == len(set(keys)) == manifest["native_rows"]
+    assert len(keys) == len(set(keys)) == ROW_COUNT
     population_hash = hashlib.sha256(b"".join(struct.pack("<I", k) for k in keys)).hexdigest()
-    assert population_hash == manifest["population_sha256"], "F_2 orbit population changed"
+    assert population_hash == POPULATION_SHA256, "F_2 orbit population changed"
     with (OUT / "published-keys.txt").open("w") as target:
         count = 0
         for row in published_rows():
             target.write(row["key"] + "\n")
             count += 1
-    assert count == manifest["published_rows"]
+    assert count == ROW_COUNT
     with (OUT / "orbit.log").open("w") as log:
         subprocess.run([ROOT / "build/tests/native/f2-orbit-match", keypath,
                         OUT / "published-keys.txt", OUT / "matches.csv"],
@@ -214,7 +210,9 @@ def main():
                                 for row in published_rows() if int(row["key"]) in correspondence))
         connection.commit()
         del correspondence
-        summary = {"archive_sha256": manifest["archive_sha256"], "population_sha256": population_hash,
+        summary = {"census_sha256": {name: digest(DATA / name) for name in (
+                       "fibrations.csv.gz", "l-polynomials.csv.gz", "p2-polynomials.csv.gz")},
+                   "population_sha256": population_hash,
                    "published_rows": count, "native_rows": 0, "identity_rows": 0,
                    "matched_rows": 0, "unmatched_published": unmatched_published,
                    "unmatched_native": 0,
@@ -245,9 +243,9 @@ def main():
         summary["unique_completed_rows"] = summary["native_rows"]
         summary["fields_compared"] = sum(summary["agree_by_column"].values()) + sum(summary["disagree_by_column"].values())
         (OUT / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
-        assert summary["native_rows"] == summary["identity_rows"] == manifest["native_rows"]
+        assert summary["native_rows"] == summary["identity_rows"] == ROW_COUNT
         assert summary["matched_rows"] == count and unmatched_published == 0
-        assert summary["unmatched_native"] == manifest["expected_unmatched_native"]
+        assert summary["unmatched_native"] == 0
         assert not summary["disagree_by_column"], summary
 
 
