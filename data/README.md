@@ -92,7 +92,7 @@ The status `not_applicable` marks supersingular generic fibres.
 - `selmer_f`: F_2-dimension of the Frobenius Selmer group Sel^F(E).
 - `selmer_v`: F_2-dimension of the Verschiebung Selmer group Sel^V(E^(2)).
 - `pairing_defect`: The computed residue-pairing rank c_E = dim coker(Sel^2(E) -> Sel^V(E^(2))).
-- `split_method`: The argument that settled the Sha order: `constraints`, `height_bounds`, `basis`, `sha2_bound`, `sha2_residue`, `cyclotomic`, or `rank-one-exclusion-generator-open-v1`.
+- `split_method`: The argument that settled the Sha order: `constraints`, `height_bounds`, `basis`, `sha2_bound`, `sha2_residue`, `cyclotomic`, `rank-one-exclusion-generator-open-v1`, or `ordinary-conic-exclusion-generator-open-v1`.
 
 Shioda's pairing has no log 2 factor. For key 5242880, the rank is 1 and
 the generator has height 7/2 = 4 + 2*0 - 1/2.
@@ -103,6 +103,9 @@ Here `basis` means a certified Mordell-Weil basis, whose regulator fixes the ord
 `height_bounds` also uses complete section searches.
 The methods `sha2_bound` and `sha2_residue` use Selmer bounds and the residue
 pairing, respectively; `cyclotomic` uses Artin-Tate over constant extensions.
+An `ordinary-conic-exclusion-generator-open-v1` exclusion rules out candidate
+regulators by complete conic searches on ordinary characteristic-two curves, leaving
+one Sha order and regulator while the generator remains unknown.
 A settled order and regulator do not assert that an explicit basis is known.
 For an open split, each candidate n gives the possible regulator `sha_reg/n`.
 A pairing defect is recorded only when the residue pairing was computed.

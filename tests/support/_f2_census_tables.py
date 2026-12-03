@@ -66,7 +66,10 @@ def test_f2_census_tables():
             if "kind" in mw:
                 assert mw["kind"] == "decided-by-exclusion-generator-open", mw["key"]
                 assert mw["basis_status"] == "open" and values["sha_order"], mw["key"]
-                assert values["split_method"] == "rank-one-exclusion-generator-open-v1", mw["key"]
+                assert values["split_method"] in (
+                    "rank-one-exclusion-generator-open-v1",
+                    "ordinary-conic-exclusion-generator-open-v1",
+                ), mw["key"]
                 exclusions += 1
             product = Fraction(values["sha_reg"])
             candidates = [int(n) for n in values["sha_candidates"].split()]
