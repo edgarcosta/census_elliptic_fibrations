@@ -113,8 +113,8 @@ A pairing defect is recorded only when the residue pairing was computed.
 ## Mordell-Weil bases
 
 The Mordell-Weil shards contain 1,349,460 certified bases and 48,138 open rows.
-Of the open rows, 1,138 have an exact Sha order and regulator proved by exclusion.
-There are 234 open Sha and regulator splits.
+Of the open rows, 1,166 have an exact Sha order and regulator proved by exclusion.
+There are 206 open Sha and regulator splits.
 A basis generates the free quotient of E(F_2(s/t)) by its torsion subgroup.
 Rank and regulator belong to the L-polynomial and arithmetic tables, respectively.
 
