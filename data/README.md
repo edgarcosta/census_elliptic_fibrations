@@ -109,9 +109,9 @@ A pairing defect is recorded only when the residue pairing was computed.
 
 ## Mordell-Weil bases
 
-The Mordell-Weil shards contain 1,339,942 certified bases and 57,656 open rows.
-Of the open rows, 475 have an exact Sha order and regulator proved by exclusion.
-There are 910 open Sha and regulator splits.
+The Mordell-Weil shards contain 1,339,954 certified bases and 57,644 open rows.
+Of the open rows, 869 have an exact Sha order and regulator proved by exclusion.
+There are 504 open Sha and regulator splits.
 A basis generates the free quotient of E(F_2(s/t)) by its torsion subgroup.
 Rank and regulator belong to the L-polynomial and arithmetic tables, respectively.
 
@@ -138,7 +138,7 @@ in rank zero and the same Shioda normalization as above.
 Complete-search certificates combine a covering bound with saturation and
 division checks. Rank-one certificates use the section's height and the
 possible regulators to prove that its index is one.
-The 103,073 rows with `certification_method=external-f2-magma-audit-v1` contain
+The 103,085 rows with `certification_method=external-f2-magma-audit-v1` contain
 bases found by external section searches and independently verified in Magma.
 Exclusion records keep `basis_status=open`, `basis=null`, and `gram_upper=null`.
 Their exact Sha order and regulator belong to `arithmetic.csv.gz`.
@@ -175,7 +175,7 @@ for path in sorted(Path("data/f2").glob("mw-*.jsonl.gz")):
                   'j in [i..Ncols(result`Gram)], i in [1..Nrows(result`Gram)]] '
                   f'eq [Rationals() | {gram}];')
             count += 1
-assert count == (1339942 if key is None else 1), count
+assert count == (1339954 if key is None else 1), count
 print('quit;')
 PY
 }
@@ -183,7 +183,7 @@ verify_f2_bases 4260000
 ```
 
 The last command checks one row. Run `verify_f2_bases` without an argument
-to check all 1,339,942 certified rows; exact saturation can be expensive.
+to check all 1,339,954 certified rows; exact saturation can be expensive.
 
 ## Quasi-elliptic fibrations
 
