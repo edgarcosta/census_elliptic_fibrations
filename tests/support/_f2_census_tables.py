@@ -46,6 +46,7 @@ def test_f2_census_tables():
     keys = set()
     certified = 0
     exclusions = 0
+    open_splits = 0
     with (gzip.open(DATA / "f2/fibrations.csv.gz", "rt", encoding="ascii", newline="") as source,
           gzip.open(DATA / "f2/arithmetic.csv.gz", "rt", encoding="ascii", newline="") as arithmetic):
         for row, values, mw in zip_longest(csv.DictReader(source), csv.DictReader(arithmetic), mw_rows()):
@@ -78,6 +79,7 @@ def test_f2_census_tables():
             assert all(n > 0 and isqrt(n)**2 == n for n in candidates), row["key"]
             assert bool(values["sha_order"]) == bool(values["regulator"]) == bool(values["split_method"]), row["key"]
             assert bool(values["sha_order"]) == (len(candidates) == 1), row["key"]
+            open_splits += not values["sha_order"]
             if values["sha_order"]:
                 order = int(values["sha_order"])
                 assert candidates == [order], row["key"]
@@ -106,6 +108,7 @@ def test_f2_census_tables():
     assert certified == 1363232, certified
     check_readme_basis_count(certified)
     assert exclusions == 1166, exclusions
+    assert open_splits == 90, open_splits
     with gzip.open(DATA / "f2/quasi-elliptic.jsonl.gz", "rt", encoding="ascii") as source:
         quasi = [json.loads(line) for line in source]
     assert len(quasi) == len({r["key"] for r in quasi}) == 680

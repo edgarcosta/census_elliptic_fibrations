@@ -73,7 +73,7 @@ assert W eq [R | 0, 0, t^6, 0, s^7*t^5];
 
 The arithmetic table combines the product #Sha * Reg with lattice constraints,
 complete section searches, certified Mordell-Weil bases, ordinary two-descent,
-and cyclotomic Artin-Tate exclusions.
+three-Selmer computations, and cyclotomic Artin-Tate exclusions.
 The [two-descent and pairing theorem](../magma/arithmetic/sha2.md) describes
 the ordinary Sha[2] calculation.
 Integers are exact, rationals are reduced strings, and lists use spaces.
@@ -92,7 +92,7 @@ The status `not_applicable` marks supersingular generic fibres.
 - `selmer_f`: F_2-dimension of the Frobenius Selmer group Sel^F(E).
 - `selmer_v`: F_2-dimension of the Verschiebung Selmer group Sel^V(E^(2)).
 - `pairing_defect`: The computed residue-pairing rank c_E = dim coker(Sel^2(E) -> Sel^V(E^(2))).
-- `split_method`: The argument that settled the Sha order: `constraints`, `height_bounds`, `basis`, `sha2_bound`, `sha2_residue`, `cyclotomic`, `rank-one-exclusion-generator-open-v1`, or `ordinary-conic-exclusion-generator-open-v1`.
+- `split_method`: The argument that settled the Sha order: `constraints`, `height_bounds`, `basis`, `sha2_bound`, `sha2_residue`, `cyclotomic`, `rank-one-exclusion-generator-open-v1`, `ordinary-conic-exclusion-generator-open-v1`, or `three-selmer-schaefer-stoll-<commit>`.
 
 Shioda's pairing has no log 2 factor. For key 5242880, the rank is 1 and
 the generator has height 7/2 = 4 + 2*0 - 1/2.
@@ -106,6 +106,11 @@ pairing, respectively; `cyclotomic` uses Artin-Tate over constant extensions.
 An `ordinary-conic-exclusion-generator-open-v1` exclusion rules out candidate
 regulators by complete conic searches on ordinary characteristic-two curves, leaving
 one Sha order and regulator while the generator remains unknown.
+The method `three-selmer-schaefer-stoll-<commit>` records a Schaefer-Stoll
+3-descent and its source commit. For rank one and trivial rational torsion,
+`dim Sel_3 = 1 + dim Sha[3]`. The alternating pairing makes `dim Sha[3]` even.
+When the candidates are 1 and 9, an upper bound `dim Sel_3 <= 2` proves
+Sha order 1; exact dimension 3 proves Sha order 9.
 A settled order and regulator do not assert that an explicit basis is known.
 For an open split, each candidate n gives the possible regulator `sha_reg/n`.
 A pairing defect is recorded only when the residue pairing was computed.
@@ -113,8 +118,9 @@ A pairing defect is recorded only when the residue pairing was computed.
 ## Mordell-Weil bases
 
 The Mordell-Weil shards contain 1,363,232 certified bases and 34,366 open rows.
-Of the open rows, 1,166 have an exact Sha order and regulator proved by exclusion.
-There are 166 open Sha and regulator splits.
+Of the open rows, 1,166 carry a complete-search exclusion record.
+A further 76 have an exact Sha order and regulator proved by 3-descent.
+There are 90 open Sha and regulator splits.
 A basis generates the free quotient of E(F_2(s/t)) by its torsion subgroup.
 Rank and regulator belong to the L-polynomial and arithmetic tables, respectively.
 
