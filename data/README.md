@@ -122,6 +122,8 @@ Receipt and cyclotomic file identities use SHA-256.
 `pole-sieve-b12` searches all sections through intersection bound 12.
 `derivative-direct22-partner11` covers points outside twice the Mordell-Weil group
 through direct bound 22 and partner bound 11.
+`derivative-sieve-direct28-partner14-<commit>` uses the same coverage argument
+through direct bound 28 and partner bound 14, with its source commit.
 For rank one with trivial torsion and zero fibre corrections, a generator has
 height `sha_reg/sha_order = 4 + 2(P.O)`.
 A complete absence excludes candidate generator heights in that region.
@@ -134,8 +136,8 @@ A pairing defect is recorded only when the residue pairing was computed.
 
 The Mordell-Weil shards contain 1,370,917 certified bases and 26,681 open rows.
 Of the open rows, 1,166 carry a complete-search exclusion record.
-A further 156 have an exact Sha order and regulator proved by descent or combined arithmetic methods.
-There is one open Sha and regulator split: key 333525045, with candidates {1,9}.
+A further 157 have an exact Sha order and regulator proved by descent or combined arithmetic methods.
+No Sha and regulator split remains.
 A basis generates the free quotient of E(F_2(s/t)) by its torsion subgroup.
 Rank and regulator belong to the L-polynomial and arithmetic tables, respectively.
 
