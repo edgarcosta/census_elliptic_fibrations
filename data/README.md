@@ -92,7 +92,7 @@ The status `not_applicable` marks supersingular generic fibres.
 - `selmer_f`: F_2-dimension of the Frobenius Selmer group Sel^F(E).
 - `selmer_v`: F_2-dimension of the Verschiebung Selmer group Sel^V(E^(2)).
 - `pairing_defect`: The computed residue-pairing rank c_E = dim coker(Sel^2(E) -> Sel^V(E^(2))).
-- `split_method`: The argument that settled the Sha order: `constraints`, `height_bounds`, `basis`, `sha2_bound`, `sha2_residue`, `cyclotomic`, `rank-one-exclusion-generator-open-v1`, `ordinary-conic-exclusion-generator-open-v1`, `three-selmer-schaefer-stoll-<commit>`, or `flat-two-descent-<commit>`.
+- `split_method`: The argument that settled the Sha order: `constraints`, `height_bounds`, `basis`, `sha2_bound`, `sha2_residue`, `cyclotomic`, `rank-one-exclusion-generator-open-v1`, `ordinary-conic-exclusion-generator-open-v1`, `three-selmer-schaefer-stoll-<commit>`, `flat-two-descent-<commit>`, or a `+`-joined combination of methods.
 
 Shioda's pairing has no log 2 factor. For key 5242880, the rank is 1 and
 the generator has height 7/2 = 4 + 2*0 - 1/2.
@@ -116,6 +116,16 @@ and its source commit. With the supplied rank r and rational 2-torsion dimension
 `dim Sha[2] = dim Sel_2 - r - t2`. Assuming finite Sha and complete candidate lists,
 dimension zero excludes even orders; positive dimension d requires divisibility by `2^d`.
 A single remaining candidate fixes the order and regulator.
+Combined methods name the descent computation commits or exact Sha[2] release,
+the cyclotomic Artin-Tate exclusion over F_16, and the complete-search receipts.
+Receipt and cyclotomic file identities use SHA-256.
+`pole-sieve-b12` searches all sections through intersection bound 12.
+`derivative-direct22-partner11` covers points outside twice the Mordell-Weil group
+through direct bound 22 and partner bound 11.
+For rank one with trivial torsion and zero fibre corrections, a generator has
+height `sha_reg/sha_order = 4 + 2(P.O)`.
+A complete absence excludes candidate generator heights in that region.
+A rank-one generator cannot be a double, so the derivative exclusions apply.
 A settled order and regulator do not assert that an explicit basis is known.
 For an open split, each candidate n gives the possible regulator `sha_reg/n`.
 A pairing defect is recorded only when the residue pairing was computed.
@@ -124,8 +134,8 @@ A pairing defect is recorded only when the residue pairing was computed.
 
 The Mordell-Weil shards contain 1,370,845 certified bases and 26,753 open rows.
 Of the open rows, 1,166 carry a complete-search exclusion record.
-A further 146 have an exact Sha order and regulator proved by 2- or 3-descent.
-There are 11 open Sha and regulator splits.
+A further 156 have an exact Sha order and regulator proved by descent or combined arithmetic methods.
+There is one open Sha and regulator split: key 333525045, with candidates {1,9}.
 A basis generates the free quotient of E(F_2(s/t)) by its torsion subgroup.
 Rank and regulator belong to the L-polynomial and arithmetic tables, respectively.
 
