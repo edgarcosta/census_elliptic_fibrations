@@ -132,7 +132,7 @@ A pairing defect is recorded only when the residue pairing was computed.
 
 ## Mordell-Weil bases
 
-The Mordell-Weil shards contain 1,370,845 certified bases and 26,753 open rows.
+The Mordell-Weil shards contain 1,370,917 certified bases and 26,681 open rows.
 Of the open rows, 1,166 carry a complete-search exclusion record.
 A further 156 have an exact Sha order and regulator proved by descent or combined arithmetic methods.
 There is one open Sha and regulator split: key 333525045, with candidates {1,9}.
@@ -162,7 +162,7 @@ in rank zero and the same Shioda normalization as above.
 Complete-search certificates combine a covering bound with saturation and
 division checks. Rank-one certificates use the section's height and the
 possible regulators to prove that its index is one.
-The 133,976 rows with `certification_method=external-f2-magma-audit-v1` contain
+The 134,048 rows with `certification_method=external-f2-magma-audit-v1` contain
 bases found by external section searches and independently verified in Magma.
 Exclusion records keep `basis_status=open`, `basis=null`, and `gram_upper=null`.
 Their exact Sha order and regulator belong to `arithmetic.csv.gz`.
@@ -199,7 +199,7 @@ for path in sorted(Path("data/f2").glob("mw-*.jsonl.gz")):
                   'j in [i..Ncols(result`Gram)], i in [1..Nrows(result`Gram)]] '
                   f'eq [Rationals() | {gram}];')
             count += 1
-assert count == (1370845 if key is None else 1), count
+assert count == (1370917 if key is None else 1), count
 print('quit;')
 PY
 }
@@ -207,7 +207,7 @@ verify_f2_bases 4260000
 ```
 
 The last command checks one row. Run `verify_f2_bases` without an argument
-to check all 1,370,845 certified rows; exact saturation can be expensive.
+to check all 1,370,917 certified rows; exact saturation can be expensive.
 
 ## Quasi-elliptic fibrations
 

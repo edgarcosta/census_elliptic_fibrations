@@ -105,7 +105,7 @@ def test_f2_census_tables():
             assert row["L_function_id"] in l_keys, (key, "unresolved L_function_id")
             assert row["P2_id"] in p2_rows, (key, "unresolved P2_id")
     assert len(keys) == 1397598, len(keys)
-    assert certified == 1370845, certified
+    assert certified == 1370917, certified
     check_readme_basis_count(certified)
     assert exclusions == 1166, exclusions
     assert open_splits == 1, open_splits
