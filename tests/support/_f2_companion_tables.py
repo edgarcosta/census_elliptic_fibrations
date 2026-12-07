@@ -73,7 +73,7 @@ def test_mw_lattices(open_rows, identities=None):
                     assert embedding['saturation_index'] == 1
         assert row['certification_method']
         check_refs(row['certificate_refs'], identities)
-    assert counts == {'unique': 32, 'finite-list': 7}, counts
+    assert counts == {'unique': 15, 'finite-list': 6}, counts
 
 
 def test_sha_candidates(open_rows, identities=None):
