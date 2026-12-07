@@ -27,8 +27,8 @@ Install git-lfs before cloning to retrieve the files.
 | `f2/arithmetic.csv.gz` | 1397598 | Census key |
 | `f2/mw-00.jsonl.gz` through `mw-03.jsonl.gz` | 1397598 | Census key, across all shards |
 | `f2/quasi-elliptic.jsonl.gz` | 680 | Quasi-elliptic census key |
-| `f2/mw-lattice.jsonl.gz` | 1062 | Basis-open rank-two census key |
-| `f2/sha-candidates.jsonl.gz` | 56603 | Basis-open census key and Sha order |
+| `f2/mw-lattice.jsonl.gz` | 757 | Basis-open rank-two census key |
+| `f2/sha-candidates.jsonl.gz` | 55434 | Basis-open census key and Sha order |
 
 ## Fibrations
 
@@ -136,9 +136,9 @@ A pairing defect is recorded only when the residue pairing was computed.
 
 ## Mordell-Weil bases
 
-The Mordell-Weil shards contain 1,371,217 certified bases and 26,381 open rows.
+The Mordell-Weil shards contain 1,371,523 certified bases and 26,075 open rows.
 Of the open rows, 893 carry a complete-search exclusion record.
-A further 157 have an exact Sha order and regulator proved by descent or combined arithmetic methods.
+A further 156 have an exact Sha order and regulator proved by descent or combined arithmetic methods.
 No Sha and regulator split remains.
 A basis generates the free quotient of E(F_2(s/t)) by its torsion subgroup.
 Rank and regulator belong to the L-polynomial and arithmetic tables, respectively.
@@ -166,7 +166,7 @@ in rank zero and the same Shioda normalization as above.
 Complete-search certificates combine a covering bound with saturation and
 division checks. Rank-one certificates use the section's height and the
 possible regulators to prove that its index is one.
-The 134,348 rows with `certification_method=external-f2-magma-audit-v1` contain
+The 134,654 rows with `certification_method=external-f2-magma-audit-v1` contain
 bases found by external section searches and independently verified in Magma.
 Exclusion records keep `basis_status=open`, `basis=null`, and `gram_upper=null`.
 Their exact Sha order and regulator belong to `arithmetic.csv.gz`.
@@ -203,7 +203,7 @@ for path in sorted(Path("data/f2").glob("mw-[0-9][0-9].jsonl.gz")):
                   'j in [i..Ncols(result`Gram)], i in [1..Nrows(result`Gram)]] '
                   f'eq [Rationals() | {gram}];')
             count += 1
-assert count == (1371217 if key is None else 1), count
+assert count == (1371523 if key is None else 1), count
 print('quit;')
 PY
 }
@@ -211,12 +211,12 @@ verify_f2_bases 4260000
 ```
 
 The last command checks one row. Run `verify_f2_bases` without an argument
-to check all 1,371,217 certified rows; exact saturation can be expensive.
+to check all 1,371,523 certified rows; exact saturation can be expensive.
 
 ## Lattices without section bases
 
 `f2/mw-lattice.jsonl.gz` records abstract rank-two Mordell-Weil lattices
-whose section bases remain open. It has 988 `unique` records and 74
+whose section bases remain open. It has 683 `unique` records and 74
 `finite-list` records, ordered by `key`.
 A finite list contains the true lattice, without claiming that every survivor
 occurs geometrically. A unique lattice does not supply section coordinates.
@@ -236,8 +236,10 @@ Neron-Severi exports.
 - `constraints`: `pairing_denominator` clears every pairing;
   `subgroup_gram_upper` describes the verified subgroup, empty in rank zero;
   `height_bounds` gives each rational `value`, Boolean `strict`, and scope `outside`.
-  A false `strict` means height at least the value; a true value means greater.
-  The scope is `subgroup` or `rational-span`.
+  A false `strict` means height at least the value; a true `strict` means greater.
+  The scope `subgroup` bounds sections outside the integral subgroup;
+  `rational-span` bounds sections outside its rational span.
+  For the empty subgroup, both scopes cover every nonzero section.
   `search_bound` is the completed intersection bound, and `fibres` lists
   `[Kodaira symbol, Tamagawa number, closed-place degree]`.
 - `certification_method`: the binary completion and complete section-count argument.
@@ -254,8 +256,8 @@ Equality survives this bound.
 
 `f2/sha-candidates.jsonl.gz` has one record per `(key, order)` for every
 basis-open key, including keys whose starting set is a singleton.
-There are 26,381 keys, with 26,381 retained orders and
-30,222 excluded orders. Records are ordered by numeric key, then order.
+There are 26,075 keys, with 26,075 retained orders and
+29,359 excluded orders. Records are ordered by numeric key, then order.
 Each key has exactly one `retained` record, equal to `arithmetic.sha_order`.
 Every other record is `excluded`, with one or more reasons.
 
@@ -264,18 +266,23 @@ Every other record is `excluded`, with one or more reasons.
   and `retained` or `excluded`.
 - `reasons`: empty on a retained record; otherwise a list of `method`,
   `parameters`, and `evidence_refs` objects.
-  Methods distinguish height constraints, NS determinant parity, lattice indices,
-  complete searches, Selmer bounds, 2-descent, 3-descent, and cyclotomic Artin-Tate.
+  Methods distinguish height constraints, NS determinant parity, complete searches,
+  Selmer bounds, 2-descent, 3-descent, and cyclotomic Artin-Tate.
   Parameters identify the bound, prime, dimension, or extension degree used.
   A record can retain several sufficient reasons, without precedence between methods.
   Counts by method can therefore overlap.
 - `starting_candidates`: on the retained record, all positive square divisors
   of N = `p2-polynomials.br_disc` for this key.
 - `starting_set_derivation`: on the retained record, rule `square-divisors-br-disc`,
-  version 1, `inputs` containing N and `sha_reg`, and `evidence_refs`.
+  version 1, `inputs` containing N, `sha_reg`, and the Neron-Severi rank
+  `rho_F2` over F_2, and `evidence_refs`.
 
 The Artin-Tate product N is the true Sha order times the absolute integral
-Neron-Severi discriminant. The true order is therefore a square divisor of N.
+Neron-Severi discriminant, so the true order divides N.
+Its squareness is a separate theorem of Liu-Lorenzini-Raynaud,
+[Theorem 1](https://doi.org/10.1007/s00222-004-0403-2), with
+[Geisser's correction](https://arxiv.org/abs/1712.06249), valid also in characteristic two.
+Together these facts make the true order a square divisor of N.
 This starting rule uses N as well as C = `sha_reg`; C alone does not supply
 this integral discriminant condition.
 Parity and height restrictions appear as exclusions from this starting set.
@@ -287,7 +294,28 @@ It enumerates a and b in multiples of `1/D`, where D clears every pairing;
 the determinant determines c.
 If g is the least positive allowed height, reduction gives
 `order <= 4C/(3g^2)` and `a^2 <= 4C/(3*order)`.
+The `height-constraint` reasons with `filter: invariant_sha` apply the Hermite bound
+`C/order >= g^r/gamma_r^r`, where r is the Mordell-Weil rank and gamma_r
+is its Hermite constant. Their retained search-filter parameters are unused.
 These finite tests may retain forms not realized by any fibration.
+
+NS determinant parity uses D = N/order and rho = `rho_F2`.
+For odd rho, D must be even; for even rho, either D is divisible by 4
+or `(-1)^(rho/2+1)*D = 1 mod 4`.
+A Selmer upper bound zero on dim Sha[2] excludes even orders.
+An exact 2-descent dimension d requires the order to be divisible by `2^d`.
+For 3-descent, subtract the rank and rational 3-torsion dimension from
+the 3-Selmer dimension to bound dim Sha[3].
+This dimension is even by the alternating pairing, so an upper bound
+of zero or one excludes orders divisible by 3.
+
+Cyclotomic Artin-Tate reasons bound the discriminant of a rootless
+Frobenius coinvariant lattice for the proposed order.
+An upper bound below its sphere-packing lower bound excludes that order.
+The identities and lower bounds are in Auel-Engel-Kedlaya-Shaikh,
+[Pointless K3 surfaces over finite fields](https://arxiv.org/abs/2611.08356v1),
+and Auel-Shaikh,
+[A cyclotomic Artin-Tate formula and sphere packing for K3 surfaces](https://arxiv.org/abs/2611.13468v1).
 The excluded orders and the retained order partition the recorded starting set.
 No exclusion reason is reconstructed from `split_method`.
 

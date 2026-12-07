@@ -114,7 +114,7 @@ def test_f2_census_tables():
     companions["test_mw_lattices"](open_rows, identities)
     companions["test_sha_candidates"](open_rows, identities)
     assert len(keys) == 1397598, len(keys)
-    assert certified == 1371217, certified
+    assert certified == 1371523, certified
     check_readme_basis_count(certified)
     assert exclusions == 893, exclusions
     assert open_splits == 0, open_splits
