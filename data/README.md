@@ -27,8 +27,8 @@ Install git-lfs before cloning to retrieve the files.
 | `f2/arithmetic.csv.gz` | 1397598 | Census key |
 | `f2/mw-00.jsonl.gz` through `mw-03.jsonl.gz` | 1397598 | Census key, across all shards |
 | `f2/quasi-elliptic.jsonl.gz` | 680 | Quasi-elliptic census key |
-| `f2/mw-lattice.jsonl.gz` | 757 | Basis-open rank-two census key |
-| `f2/sha-candidates.jsonl.gz` | 55434 | Basis-open census key and Sha order |
+| `f2/mw-lattice.jsonl.gz` | 39 | Basis-open rank-two census key |
+| `f2/sha-candidates.jsonl.gz` | 53418 | Basis-open census key and Sha order |
 
 ## Fibrations
 
@@ -136,9 +136,9 @@ A pairing defect is recorded only when the residue pairing was computed.
 
 ## Mordell-Weil bases
 
-The Mordell-Weil shards contain 1,371,523 certified bases and 26,075 open rows.
+The Mordell-Weil shards contain 1,372,241 certified bases and 25,357 open rows.
 Of the open rows, 893 carry a complete-search exclusion record.
-A further 156 have an exact Sha order and regulator proved by descent or combined arithmetic methods.
+A further 152 have an exact Sha order and regulator proved by descent or combined arithmetic methods.
 No Sha and regulator split remains.
 A basis generates the free quotient of E(F_2(s/t)) by its torsion subgroup.
 Rank and regulator belong to the L-polynomial and arithmetic tables, respectively.
@@ -166,7 +166,7 @@ in rank zero and the same Shioda normalization as above.
 Complete-search certificates combine a covering bound with saturation and
 division checks. Rank-one certificates use the section's height and the
 possible regulators to prove that its index is one.
-The 134,654 rows with `certification_method=external-f2-magma-audit-v1` contain
+The 135,372 rows with `certification_method=external-f2-magma-audit-v1` contain
 bases found by external section searches and independently verified in Magma.
 Exclusion records keep `basis_status=open`, `basis=null`, and `gram_upper=null`.
 Their exact Sha order and regulator belong to `arithmetic.csv.gz`.
@@ -203,7 +203,7 @@ for path in sorted(Path("data/f2").glob("mw-[0-9][0-9].jsonl.gz")):
                   'j in [i..Ncols(result`Gram)], i in [1..Nrows(result`Gram)]] '
                   f'eq [Rationals() | {gram}];')
             count += 1
-assert count == (1371523 if key is None else 1), count
+assert count == (1372241 if key is None else 1), count
 print('quit;')
 PY
 }
@@ -211,12 +211,12 @@ verify_f2_bases 4260000
 ```
 
 The last command checks one row. Run `verify_f2_bases` without an argument
-to check all 1,371,523 certified rows; exact saturation can be expensive.
+to check all 1,372,241 certified rows; exact saturation can be expensive.
 
 ## Lattices without section bases
 
 `f2/mw-lattice.jsonl.gz` records abstract rank-two Mordell-Weil lattices
-whose section bases remain open. It has 683 `unique` records and 74
+whose section bases remain open. It has 32 `unique` records and 7
 `finite-list` records, ordered by `key`.
 A finite list contains the true lattice, without claiming that every survivor
 occurs geometrically. A unique lattice does not supply section coordinates.
@@ -256,8 +256,8 @@ Equality survives this bound.
 
 `f2/sha-candidates.jsonl.gz` has one record per `(key, order)` for every
 basis-open key, including keys whose starting set is a singleton.
-There are 26,075 keys, with 26,075 retained orders and
-29,359 excluded orders. Records are ordered by numeric key, then order.
+There are 25,357 keys, with 25,357 retained orders and
+28,061 excluded orders. Records are ordered by numeric key, then order.
 Each key has exactly one `retained` record, equal to `arithmetic.sha_order`.
 Every other record is `excluded`, with one or more reasons.
 
@@ -303,7 +303,8 @@ NS determinant parity uses D = N/order and rho = `rho_F2`.
 For odd rho, D must be even; for even rho, either D is divisible by 4
 or `(-1)^(rho/2+1)*D = 1 mod 4`.
 A Selmer upper bound zero on dim Sha[2] excludes even orders.
-An exact 2-descent dimension d requires the order to be divisible by `2^d`.
+An exact 2-descent dimension d requires the order to be divisible by `2^d`,
+and d = 0 excludes even orders.
 For 3-descent, subtract the rank and rational 3-torsion dimension from
 the 3-Selmer dimension to bound dim Sha[3].
 This dimension is even by the alternating pairing, so an upper bound
@@ -329,6 +330,9 @@ records. `sha-candidate-certificates.jsonl.gz` contains the original shard
 extracts, candidate enumerations, descent outcomes, cyclotomic certificates,
 accepted arithmetic refinements, and joined release inputs.
 Its first line identifies the source extracts by path and hash.
+Both files can keep records for keys that now have a certified basis and
+no companion row; they stay so that the line selectors of the other records
+do not move.
 Historical paths inside those source records describe their provenance;
 the companion references resolve to the copies carried with the release.
 The public checks validate file identities, key joins, candidate coverage,
