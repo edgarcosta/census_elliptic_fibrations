@@ -27,6 +27,8 @@ Install git-lfs before cloning to retrieve the files.
 | `f2/arithmetic.csv.gz` | 1397598 | Census key |
 | `f2/mw-00.jsonl.gz` through `mw-03.jsonl.gz` | 1397598 | Census key, across all shards |
 | `f2/quasi-elliptic.jsonl.gz` | 680 | Quasi-elliptic census key |
+| `f2/mw-lattice.jsonl.gz` | 1062 | Basis-open rank-two census key |
+| `f2/sha-candidates.jsonl.gz` | 56603 | Basis-open census key and Sha order |
 
 ## Fibrations
 
@@ -252,7 +254,8 @@ Equality survives this bound.
 
 `f2/sha-candidates.jsonl.gz` has one record per `(key, order)` for every
 basis-open key, including keys whose starting set is a singleton.
-Records are ordered by numeric key, then order.
+There are 26,381 keys, with 26,381 retained orders and
+30,222 excluded orders. Records are ordered by numeric key, then order.
 Each key has exactly one `retained` record, equal to `arithmetic.sha_order`.
 Every other record is `excluded`, with one or more reasons.
 
