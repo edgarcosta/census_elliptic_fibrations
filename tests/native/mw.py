@@ -13,7 +13,7 @@ BINARY = ROOT / "build/native/census-native"
 def test_published_bases():
     keys = {4194954, 4260000, 4260002}
     rows = {}
-    for path in sorted((ROOT / "data/f2").glob("mw-*.jsonl.gz")):
+    for path in sorted((ROOT / "data/f2").glob("mw-[0-9][0-9].jsonl.gz")):
         with gzip.open(path, "rt", encoding="ascii") as source:
             for line in source:
                 row = json.loads(line)

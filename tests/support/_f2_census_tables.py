@@ -2,6 +2,7 @@ import ast
 import csv
 import gzip
 import json
+import runpy
 from fractions import Fraction
 from itertools import zip_longest
 from math import isqrt, prod
@@ -12,7 +13,7 @@ DATA = Path(__file__).resolve().parents[2] / "data"
 
 
 def mw_rows():
-    for path in sorted((DATA / "f2").glob("mw-*.jsonl.gz")):
+    for path in sorted((DATA / "f2").glob("mw-[0-9][0-9].jsonl.gz")):
         assert path.stat().st_size < 45000000, path.name
         with gzip.open(path, "rt", encoding="ascii") as source:
             yield from map(json.loads, source)
@@ -41,7 +42,9 @@ def check_readme_basis_count(certified):
 
 
 def test_f2_census_tables():
-    l_keys = set(unique_rows("l-polynomials.csv.gz", "L_function_id", "L_function", 180275))
+    l_rows = unique_rows("l-polynomials.csv.gz", "L_function_id", "L_function", 180275)
+    l_keys = set(l_rows)
+    open_rows = {}
     p2_rows = unique_rows("p2-polynomials.csv.gz", "P2_id", "P2", 145988)
     keys = set()
     certified = 0
@@ -64,6 +67,8 @@ def test_f2_census_tables():
                     assert mw["search_bound"] is None, mw["key"]
             else:
                 assert mw["basis"] is mw["gram_upper"] is mw["certification_method"] is None, mw["key"]
+                open_rows[mw["key"]] = (values, int(l_rows[row["L_function_id"]]["analytic_rank"]),
+                                        int(p2_rows[row["P2_id"]]["br_disc"]))
             if "kind" in mw:
                 assert mw["kind"] == "decided-by-exclusion-generator-open", mw["key"]
                 assert mw["basis_status"] == "open" and values["sha_order"], mw["key"]
@@ -104,6 +109,10 @@ def test_f2_census_tables():
             keys.add(key)
             assert row["L_function_id"] in l_keys, (key, "unresolved L_function_id")
             assert row["P2_id"] in p2_rows, (key, "unresolved P2_id")
+    companions = runpy.run_path(str(Path(__file__).with_name("_f2_companion_tables.py")))
+    identities = {}
+    companions["test_mw_lattices"](open_rows, identities)
+    companions["test_sha_candidates"](open_rows, identities)
     assert len(keys) == 1397598, len(keys)
     assert certified == 1371217, certified
     check_readme_basis_count(certified)

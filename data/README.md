@@ -25,7 +25,7 @@ Install git-lfs before cloning to retrieve the files.
 | `f2/l-polynomials.csv.gz` | 180275 | Distinct L-polynomial |
 | `f2/p2-polynomials.csv.gz` | 145988 | Distinct P2 polynomial |
 | `f2/arithmetic.csv.gz` | 1397598 | Census key |
-| `f2/mw-*.jsonl.gz` | 1397598 | Census key, across all shards |
+| `f2/mw-00.jsonl.gz` through `mw-03.jsonl.gz` | 1397598 | Census key, across all shards |
 | `f2/quasi-elliptic.jsonl.gz` | 680 | Quasi-elliptic census key |
 
 ## Fibrations
@@ -188,7 +188,7 @@ from pathlib import Path
 key = int(sys.argv[1]) if len(sys.argv) > 1 else None
 print('SetQuitOnError(true); SetNthreads(1); AttachSpec("spec");')
 count = 0
-for path in sorted(Path("data/f2").glob("mw-*.jsonl.gz")):
+for path in sorted(Path("data/f2").glob("mw-[0-9][0-9].jsonl.gz")):
     with gzip.open(path, "rt", encoding="ascii") as source:
         for row in map(json.loads, source):
             if row["basis_status"] != "certified" or key not in (None, row["key"]):
@@ -210,6 +210,116 @@ verify_f2_bases 4260000
 
 The last command checks one row. Run `verify_f2_bases` without an argument
 to check all 1,371,217 certified rows; exact saturation can be expensive.
+
+## Lattices without section bases
+
+`f2/mw-lattice.jsonl.gz` records abstract rank-two Mordell-Weil lattices
+whose section bases remain open. It has 988 `unique` records and 74
+`finite-list` records, ordered by `key`.
+A finite list contains the true lattice, without claiming that every survivor
+occurs geometrically. A unique lattice does not supply section coordinates.
+These records leave `basis_status=open` and do not supply divisor bases for
+Neron-Severi exports.
+
+- `schema_version`: 1.
+- `key`, `rank`, and `regulator`: the census key, rank 2, and exact determinant.
+- `lattice_status`: `unique` for one survivor, or `finite-list` for several.
+- `survivors`: distinct reduced Gram matrices and their subgroup embeddings.
+  Each `gram_upper` is `[a,b,c]`, in the rational-string encoding of the MW shards.
+  The reduction convention is `0 <= 2b <= a <= c`, with `a > 0`.
+  Each `subgroup_embeddings` entry has an integral row `matrix` and a
+  `saturation_index`, the subgroup's index in its saturation inside this survivor.
+  This is not its index in the full rank-two lattice.
+  The zero subgroup has an empty matrix and saturation index 1.
+- `constraints`: `pairing_denominator` clears every pairing;
+  `subgroup_gram_upper` describes the verified subgroup, empty in rank zero;
+  `height_bounds` gives each rational `value`, Boolean `strict`, and scope `outside`.
+  A false `strict` means height at least the value; a true value means greater.
+  The scope is `subgroup` or `rational-span`.
+  `search_bound` is the completed intersection bound, and `fibres` lists
+  `[Kodaira symbol, Tamagawa number, closed-place degree]`.
+- `certification_method`: the binary completion and complete section-count argument.
+- `certificate_refs`: references to the retained completion and search records.
+
+The certificate uses the fixed regulator, trivial rational torsion, verified
+sections, fibre components, and completed searches.
+A capped search supplies no new absence bound.
+For a search complete through b, a missing section has height at least
+`6 + 2b - cmax`, where cmax is the largest fibre correction.
+Equality survives this bound.
+
+## Sha candidate evidence
+
+`f2/sha-candidates.jsonl.gz` has one record per `(key, order)` for every
+basis-open key, including keys whose starting set is a singleton.
+Records are ordered by numeric key, then order.
+Each key has exactly one `retained` record, equal to `arithmetic.sha_order`.
+Every other record is `excluded`, with one or more reasons.
+
+- `schema_version`: 1.
+- `key`, `order`, and `disposition`: the census key, positive square Sha order,
+  and `retained` or `excluded`.
+- `reasons`: empty on a retained record; otherwise a list of `method`,
+  `parameters`, and `evidence_refs` objects.
+  Methods distinguish height constraints, NS determinant parity, lattice indices,
+  complete searches, Selmer bounds, 2-descent, 3-descent, and cyclotomic Artin-Tate.
+  Parameters identify the bound, prime, dimension, or extension degree used.
+  A record can retain several sufficient reasons, without precedence between methods.
+  Counts by method can therefore overlap.
+- `starting_candidates`: on the retained record, all positive square divisors
+  of N = `p2-polynomials.br_disc` for this key.
+- `starting_set_derivation`: on the retained record, rule `square-divisors-br-disc`,
+  version 1, `inputs` containing N and `sha_reg`, and `evidence_refs`.
+
+The Artin-Tate product N is the true Sha order times the absolute integral
+Neron-Severi discriminant. The true order is therefore a square divisor of N.
+This starting rule uses N as well as C = `sha_reg`; C alone does not supply
+this integral discriminant condition.
+Parity and height restrictions appear as exclusions from this starting set.
+Rank-one height restrictions test `C/order = 4 + 2n - correction`, for `n >= 0`.
+For rank two, write a reduced Gram matrix as `[[a,b],[b,c]]`, with
+`ac-b^2 = C/order`, `a <= c`, and `abs(2b) <= a`.
+The height test requires a, c, and `a+c+2b` and `a+c-2b` to be allowed heights.
+It enumerates a and b in multiples of `1/D`, where D clears every pairing;
+the determinant determines c.
+If g is the least positive allowed height, reduction gives
+`order <= 4C/(3g^2)` and `a^2 <= 4C/(3*order)`.
+These finite tests may retain forms not realized by any fibration.
+The excluded orders and the retained order partition the recorded starting set.
+No exclusion reason is reconstructed from `split_method`.
+
+## Companion evidence and regeneration
+
+Both companions cite gzip JSONL files under `data/f2/evidence/`.
+A reference contains a repository-relative `path`, SHA-256 of the compressed
+file bytes, and `selector.line`, a one-based line number after decompression.
+`mw-lattice-certificates.jsonl.gz` contains completion outputs and later search
+records. `sha-candidate-certificates.jsonl.gz` contains the original shard
+extracts, candidate enumerations, descent outcomes, cyclotomic certificates,
+accepted arithmetic refinements, and joined release inputs.
+Its first line identifies the source extracts by path and hash.
+Historical paths inside those source records describe their provenance;
+the companion references resolve to the copies carried with the release.
+The public checks validate file identities, key joins, candidate coverage,
+Gram determinants, and subgroup embedding identities. They do not replay the mathematical certificates.
+
+The generator is `production/f2_companions.py`.
+Run it after merging the ordinary arithmetic and basis refinements.
+It reads accepted `census-refinement` records with the new claims `mw_lattice`
+and `sha_candidates`, using their explicit `release_key`.
+Each claim has `status=exact`; its `value` is the lattice object or the complete
+list of per-order candidate objects for that key.
+The exact claim in a finite-list record concerns containment of the true lattice.
+
+`--data` names the release's `data/f2` directory, and `--refinements` names
+the accepted JSONL or gzip JSONL file.
+`--append` adds new claims; `--output-refinements` writes the combined gzip file,
+preserving every preceding decompressed line byte for byte.
+The generator writes only the two companions, in deterministic order with a
+fixed gzip header. Earlier release payloads are unchanged.
+A missing exclusion reason stops generation before either companion is written.
+When a certified basis arrives, its Gram matrix must reduce to a listed survivor.
+Both companion records then disappear for that key; its refinements remain.
 
 ## Quasi-elliptic fibrations
 
