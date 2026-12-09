@@ -28,7 +28,7 @@ Install git-lfs before cloning to retrieve the files.
 | `f2/mw-00.jsonl.gz` through `mw-03.jsonl.gz` | 1397598 | Census key, across all shards |
 | `f2/quasi-elliptic.jsonl.gz` | 680 | Quasi-elliptic census key |
 | `f2/mw-lattice.jsonl.gz` | 21 | Basis-open rank-two census key |
-| `f2/sha-candidates.jsonl.gz` | 53341 | Basis-open census key and Sha order |
+| `f2/sha-candidates.jsonl.gz` | 52991 | Basis-open census key and Sha order |
 
 ## Fibrations
 
@@ -136,9 +136,9 @@ A pairing defect is recorded only when the residue pairing was computed.
 
 ## Mordell-Weil bases
 
-The Mordell-Weil shards contain 1,372,271 certified bases and 25,327 open rows.
-Of the open rows, 893 carry a complete-search exclusion record.
-A further 149 have an exact Sha order and regulator proved by descent or combined arithmetic methods.
+The Mordell-Weil shards contain 1,372,464 certified bases and 25,134 open rows.
+Of the open rows, 878 carry a complete-search exclusion record.
+A further 148 have an exact Sha order and regulator proved by descent or combined arithmetic methods.
 No Sha and regulator split remains.
 A basis generates the free quotient of E(F_2(s/t)) by its torsion subgroup.
 Rank and regulator belong to the L-polynomial and arithmetic tables, respectively.
@@ -166,7 +166,7 @@ in rank zero and the same Shioda normalization as above.
 Complete-search certificates combine a covering bound with saturation and
 division checks. Rank-one certificates use the section's height and the
 possible regulators to prove that its index is one.
-The 135,402 rows with `certification_method=external-f2-magma-audit-v1` contain
+The 135,595 rows with `certification_method=external-f2-magma-audit-v1` contain
 bases found by external section searches and independently verified in Magma.
 Exclusion records keep `basis_status=open`, `basis=null`, and `gram_upper=null`.
 Their exact Sha order and regulator belong to `arithmetic.csv.gz`.
@@ -203,7 +203,7 @@ for path in sorted(Path("data/f2").glob("mw-[0-9][0-9].jsonl.gz")):
                   'j in [i..Ncols(result`Gram)], i in [1..Nrows(result`Gram)]] '
                   f'eq [Rationals() | {gram}];')
             count += 1
-assert count == (1372271 if key is None else 1), count
+assert count == (1372464 if key is None else 1), count
 print('quit;')
 PY
 }
@@ -211,7 +211,7 @@ verify_f2_bases 4260000
 ```
 
 The last command checks one row. Run `verify_f2_bases` without an argument
-to check all 1,372,271 certified rows; exact saturation can be expensive.
+to check all 1,372,464 certified rows; exact saturation can be expensive.
 
 ## Lattices without section bases
 
@@ -256,8 +256,8 @@ Equality survives this bound.
 
 `f2/sha-candidates.jsonl.gz` has one record per `(key, order)` for every
 basis-open key, including keys whose starting set is a singleton.
-There are 25,327 keys, with 25,327 retained orders and
-28,014 excluded orders. Records are ordered by numeric key, then order.
+There are 25,134 keys, with 25,134 retained orders and
+27,857 excluded orders. Records are ordered by numeric key, then order.
 Each key has exactly one `retained` record, equal to `arithmetic.sha_order`.
 Every other record is `excluded`, with one or more reasons.
 

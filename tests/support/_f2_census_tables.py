@@ -114,9 +114,9 @@ def test_f2_census_tables():
     companions["test_mw_lattices"](open_rows, identities)
     companions["test_sha_candidates"](open_rows, identities)
     assert len(keys) == 1397598, len(keys)
-    assert certified == 1372271, certified
+    assert certified == 1372464, certified
     check_readme_basis_count(certified)
-    assert exclusions == 893, exclusions
+    assert exclusions == 878, exclusions
     assert open_splits == 0, open_splits
     with gzip.open(DATA / "f2/quasi-elliptic.jsonl.gz", "rt", encoding="ascii") as source:
         quasi = [json.loads(line) for line in source]
