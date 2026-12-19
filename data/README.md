@@ -25,6 +25,7 @@ Install git-lfs before cloning to retrieve the files.
 | `f2/l-polynomials.csv.gz` | 180275 | Distinct L-polynomial |
 | `f2/p2-polynomials.csv.gz` | 145988 | Distinct P2 polynomial |
 | `f2/arithmetic.csv.gz` | 1397598 | Census key |
+| `f2/ns-gram.jsonl.gz` | 1397598 | Census key |
 | `f2/mw-00.jsonl.gz` through `mw-03.jsonl.gz` | 1397598 | Census key, across all shards |
 | `f2/quasi-elliptic.jsonl.gz` | 680 | Quasi-elliptic census key |
 | `f2/mw-lattice.jsonl.gz` | 21 | Basis-open rank-two census key |
@@ -73,16 +74,11 @@ assert W eq [R | 0, 0, t^6, 0, s^7*t^5];
 
 ## Arithmetic
 
-The arithmetic table combines the product #Sha * Reg with lattice constraints,
-complete section searches, certified Mordell-Weil bases, ordinary two-descent,
-flat two-descent, three-Selmer computations, and cyclotomic Artin-Tate exclusions.
-The [two-descent and pairing theorem](../magma/arithmetic/sha2.md) describes
-the ordinary Sha[2] calculation.
+Lattice constraints, complete section searches, certified bases, descent, and cyclotomic Artin-Tate exclusions give the Sha and regulator split.
+The [two-descent and pairing theorem](../magma/arithmetic/sha2.md) describes the ordinary Sha[2] calculation.
 Integers are exact, rationals are reduced strings, and lists use spaces.
-An empty cell means unknown, except in the Sha[2] and Selmer columns, which
-record the two-descent: there it means no descent result is recorded.
-The Sha candidates may already determine Sha[2] in such rows.
-The status `not_applicable` marks supersingular generic fibres.
+Empty cells in the descent columns mean there is no recorded result.
+The descent status `not_applicable` marks supersingular generic fibres.
 
 - `key`: Reference to `fibrations.key`, identifying the same elliptic curve over F_2(s/t).
 - `sha_reg`: The product #Sha(E/F_2(s/t)) * Reg(E/F_2(s/t)), determined by the L-polynomial, torsion, and fibre Tamagawa numbers.
@@ -95,6 +91,24 @@ The status `not_applicable` marks supersingular generic fibres.
 - `selmer_v`: F_2-dimension of the Verschiebung Selmer group Sel^V(E^(2)).
 - `pairing_defect`: The computed residue-pairing rank c_E = dim coker(Sel^2(E) -> Sel^V(E^(2))).
 - `split_method`: The argument that settled the Sha order: `constraints`, `height_bounds`, `basis`, `sha2_bound`, `sha2_residue`, `cyclotomic`, `rank-one-exclusion-generator-open-v1`, `ordinary-conic-exclusion-generator-open-v1`, `three-selmer-schaefer-stoll-<commit>`, `flat-two-descent-<commit>`, or a `+`-joined combination of methods.
+- `brauer_status`: `exact` if the invariant factors are determined, or `bound` if several groups are possible.
+- `brauer_factors`: Space-separated orders of the nontrivial cyclic factors in divisibility order.
+  An empty list with status `exact` denotes the trivial group.
+- `brauer_reason`: `multiple_compatible_groups` when the group is open.
+- `tabulated_sha2_status`: `exact` for a single possible dimension, or `bound` for multiple possible dimensions.
+- `tabulated_sha2_dimensions`: Increasing list of possible dimensions of Sha[2] over F_2.
+- `tabulated_sha2_reason`: `multiple_compatible_groups` when those groups give different dimensions.
+
+The arithmetic table gives 1,382,134 exact Brauer groups and 1,382,385 exact tabulated Sha[2] dimensions.
+The remaining 15,464 groups and 15,213 dimensions are open.
+The Brauer tabulation uses the identification of the Brauer group with the Tate-Shafarevich group of the generic fibre.
+Finite Sha of the principally polarized elliptic curve has paired invariant factors.
+The tabulation filters these chains by the recorded Sha order and any exact descent dimension.
+Each even cyclic factor contributes one to the F_2-dimension of Sha[2].
+The tabulation applies to supersingular generic fibres as well, while `sha2_status` records the applicability and result of ordinary descent.
+For example, at key `4194432` the descent status is `not_applicable` and the tabulated dimension is exactly zero.
+The fields are projected by census key from the checked `brauer.jsonl.gz` export on release `1eb7de337bef7bbf68df1db48ce4d2b7f59bc602`, computed at Brauer code revision `e99f89511f67737a9ce6fe4d30cd7956cf318d17`.
+The export's SHA-256 is `c931fa0c44f32d73bfac8a6b4eafd8909c75f0e8ec0fe481a55b1444eb75b944`.
 
 Shioda's pairing has no log 2 factor. For key 5242880, the rank is 1 and
 the generator has height 7/2 = 4 + 2*0 - 1/2.
@@ -133,6 +147,24 @@ A rank-one generator cannot be a double, so the derivative exclusions apply.
 A settled order and regulator do not assert that an explicit basis is known.
 For an open split, each candidate n gives the possible regulator `sha_reg/n`.
 A pairing defect is recorded only when the residue pairing was computed.
+
+## Neron-Severi Gram matrices
+
+The Gram companion records the divisor intersection pairing on the Neron-Severi group over F_2.
+It gives 1,376,032 exact Gram matrices and 21,566 open records.
+Of the open records, 21,555 lack a certified Mordell-Weil basis and 11 have an unidentified fibre component.
+
+- `key` is the integer census key.
+- `status` is `exact` or `open`.
+- Records with status `exact` have a `gram` object with the matrix `dimension` and its row-major `upper` triangle.
+  The triangle includes the diagonal and stores entries as decimal strings.
+- Records with status `open` give `open_basis` or `component_not_identified` as the `reason`.
+
+The companion combines the checked `grams-only.jsonl.gz` matrices and `without-exact-gram.jsonl.gz` reasons from the Gram export pinned by `91d1e50ef0b1028d0c285e154ae3f4979a03b124` to release `1eb7de337bef7bbf68df1db48ce4d2b7f59bc602`.
+The SHA-256 values of these input files are `fb30cf22481c8b4332c97d3ad1ede8e6a4f1ccd8f95e3a43d490b2cae5784d17` and `462eb917e6921ad60b75cf29c591e10470adea58b6560f1ea08d336b3928d12c`, respectively.
+The export assembles the divisor lattice from certified sections, torsion, and fibre components.
+It checks the resulting ranks and discriminants against the release tables.
+The release check matches one Gram record to every elliptic census key in order.
 
 ## Mordell-Weil bases
 
@@ -407,6 +439,8 @@ Fibrations are ordered by numeric census key.
 Elliptic polynomial IDs start at 1, ordered by coefficient count, then by the
 integer coefficient tuple. Additional quasi-elliptic P2 IDs follow those original IDs.
 Join each quasi-elliptic row's `P2_ref` to `p2-polynomials.P2_id`.
+
+The Gram companion has the same key order as the elliptic fibration table.
 
 To reconstruct the original 18-column table, run this Python code from the
 repository root. It writes `census.csv` in fibration order and omits the

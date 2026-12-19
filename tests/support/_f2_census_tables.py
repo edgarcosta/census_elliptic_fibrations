@@ -41,6 +41,44 @@ def check_readme_basis_count(certified):
          {"count": certified, "key": None})
 
 
+def check_tabulated_arithmetic(values, order, descent_dimensions):
+    key = values["key"]
+    factors = [int(n) for n in values["brauer_factors"].split()]
+    dimensions = [int(n) for n in values["tabulated_sha2_dimensions"].split()]
+    brauer_exact = values["brauer_status"] == "exact"
+    sha2_exact = values["tabulated_sha2_status"] == "exact"
+    assert values["brauer_status"] in ("exact", "bound"), key
+    assert values["tabulated_sha2_status"] in ("exact", "bound"), key
+    assert values["brauer_reason"] == ("" if brauer_exact else "multiple_compatible_groups"), key
+    assert values["tabulated_sha2_reason"] == ("" if sha2_exact else "multiple_compatible_groups"), key
+    assert dimensions == sorted(set(dimensions)) and dimensions, key
+    assert sha2_exact == (len(dimensions) == 1), key
+    assert all(d >= 0 and d % 2 == 0 and (order % 2 == 1 if d == 0 else order % 2**d == 0)
+               for d in dimensions), key
+    assert not descent_dimensions or dimensions == descent_dimensions, key
+    if brauer_exact:
+        assert all(n > 1 for n in factors) and prod(factors) == order, key
+        assert factors[::2] == factors[1::2], key
+        assert all(b % a == 0 for a, b in zip(factors, factors[1:])), key
+        assert dimensions == [sum(n % 2 == 0 for n in factors)], key
+    else:
+        assert not factors, key
+    return brauer_exact, sha2_exact
+
+
+def check_ns_gram(ns, rank, basis_status):
+    key = ns["key"]
+    if ns["status"] == "open":
+        reason = "open_basis" if basis_status == "open" else "component_not_identified"
+        assert ns == {"key": key, "status": "open", "reason": reason}, key
+        return False
+    assert ns["status"] == "exact" and basis_status == "certified" and "reason" not in ns, key
+    packed = ns["gram"]
+    upper = packed["upper"]
+    assert packed["dimension"] == rank and len(upper) == rank*(rank+1)//2, key
+    return True
+
+
 def test_f2_census_tables():
     l_rows = unique_rows("l-polynomials.csv.gz", "L_function_id", "L_function", 180275)
     l_keys = set(l_rows)
@@ -50,10 +88,14 @@ def test_f2_census_tables():
     certified = 0
     exclusions = 0
     open_splits = 0
+    brauer_exact = sha2_exact = gram_exact = 0
     with (gzip.open(DATA / "f2/fibrations.csv.gz", "rt", encoding="ascii", newline="") as source,
-          gzip.open(DATA / "f2/arithmetic.csv.gz", "rt", encoding="ascii", newline="") as arithmetic):
-        for row, values, mw in zip_longest(csv.DictReader(source), csv.DictReader(arithmetic), mw_rows()):
+          gzip.open(DATA / "f2/arithmetic.csv.gz", "rt", encoding="ascii", newline="") as arithmetic,
+          gzip.open(DATA / "f2/ns-gram.jsonl.gz", "rt", encoding="ascii") as ns_grams):
+        for row, values, mw, ns in zip_longest(
+                csv.DictReader(source), csv.DictReader(arithmetic), mw_rows(), map(json.loads, ns_grams)):
             assert row is not None and values is not None and mw is not None, "table row count"
+            assert ns is not None and int(row["key"]) == ns["key"], ("Neron-Severi Gram key order", row["key"])
             assert row["key"] == values["key"], "arithmetic key order"
             assert int(row["key"]) == mw["key"], "Mordell-Weil key order"
             assert mw["basis_status"] in ("certified", "open"), mw["key"]
@@ -109,12 +151,20 @@ def test_f2_census_tables():
             keys.add(key)
             assert row["L_function_id"] in l_keys, (key, "unresolved L_function_id")
             assert row["P2_id"] in p2_rows, (key, "unresolved P2_id")
+            assert values["sha_order"], key
+            group_exact, dimension_exact = check_tabulated_arithmetic(values, int(values["sha_order"]), dimensions)
+            brauer_exact += group_exact
+            sha2_exact += dimension_exact
+            gram_exact += check_ns_gram(ns, int(p2_rows[row["P2_id"]]["rho_F2"]), mw["basis_status"])
     companions = runpy.run_path(str(Path(__file__).with_name("_f2_companion_tables.py")))
     identities = {}
     companions["test_mw_lattices"](open_rows, identities)
     companions["test_sha_candidates"](open_rows, identities)
     assert len(keys) == 1397598, len(keys)
     assert certified == 1376043, certified
+    assert brauer_exact == 1382134, brauer_exact
+    assert sha2_exact == 1382385, sha2_exact
+    assert gram_exact == 1376032, gram_exact
     check_readme_basis_count(certified)
     assert exclusions == 764, exclusions
     assert open_splits == 0, open_splits
