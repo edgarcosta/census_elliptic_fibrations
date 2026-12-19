@@ -27,8 +27,8 @@ for line in (ROOT/'old-SHA256SUMS').read_text().splitlines():
     assert sha(OLD/name)==digest,name
 old_manifest=json.loads((OLD/'collection.json').read_text())
 new_manifest=json.loads((NEW/'collection.json').read_text())
-assert old_manifest['release']['release_commit']=='204d1fd3a6c2788c91588d0cbe14e7f0a39af315'
-assert new_manifest['release']['release_commit']=='d3915d54c6005bd59fdc4703b4babba810d09bf7'
+assert old_manifest['release']['release_commit']=='d3915d54c6005bd59fdc4703b4babba810d09bf7'
+assert new_manifest['release']['release_commit']=='1eb7de337bef7bbf68df1db48ce4d2b7f59bc602'
 old={r['key']:gram(r) for r in records(OLD/'grams-only.jsonl.gz')}
 new_keys=set();changed=[];added=[]
 for row in records(NEW/'grams-only.jsonl.gz'):
