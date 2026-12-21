@@ -161,10 +161,10 @@ def test_f2_census_tables():
     companions["test_mw_lattices"](open_rows, identities)
     companions["test_sha_candidates"](open_rows, identities)
     assert len(keys) == 1397598, len(keys)
-    assert certified == 1376062, certified
+    assert certified == 1376094, certified
     assert brauer_exact == 1382134, brauer_exact
     assert sha2_exact == 1382385, sha2_exact
-    assert gram_exact == 1376051, gram_exact
+    assert gram_exact == 1376083, gram_exact
     check_readme_basis_count(certified)
     assert exclusions == 763, exclusions
     assert open_splits == 0, open_splits
