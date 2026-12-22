@@ -178,6 +178,19 @@ No Sha and regulator split remains.
 A basis generates the free quotient of E(F_2(s/t)) by its torsion subgroup.
 Rank and regulator belong to the L-polynomial and arithmetic tables, respectively.
 
+In `data/f2/mw-0[0-3].jsonl.gz`, `basis_status=open` means that no Mordell-Weil basis has been certified for the row.
+The row's `search_bound` gives the largest integer b for which a complete search of sections with (P.O) <= b finished, where O is the zero section.
+A `null` value means no completed bound is recorded.
+For the same `key`, the `regulator` column in [`data/f2/arithmetic.csv.gz`](f2/arithmetic.csv.gz) gives the exact Mordell-Weil regulator.
+
+| Completed search bound | Open rows |
+| --- | ---: |
+| 4 | 19,170 |
+| 5 | 637 |
+| 6 | 206 |
+| 7 | 427 |
+| No completed bound recorded | 0 |
+
 - `key`: Reference to `fibrations.key`, using key encoding version 1 over F_2.
 - `basis_status`: `certified` for a proved basis, or `open` when no basis is recorded.
 - `basis`: Sections as `[x_num,x_den,y_num,y_den]` polynomial codes on the model decoded by `aInvariantsFromKey`, or `null` for an open basis.

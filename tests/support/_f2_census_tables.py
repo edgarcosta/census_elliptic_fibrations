@@ -3,6 +3,7 @@ import csv
 import gzip
 import json
 import runpy
+from collections import Counter
 from fractions import Fraction
 from itertools import zip_longest
 from math import isqrt, prod
@@ -33,12 +34,21 @@ def unique_rows(filename, column, polynomial, count):
     return keys
 
 
-def check_readme_basis_count(certified):
+def check_readme_basis_counts(certified, open_by_bound):
     readme = DATA / "README.md"
-    code = readme.read_text(encoding="ascii").split("<<'PY' | magma -bn\n", 1)[1].split("\nPY\n", 1)[0]
+    text = readme.read_text(encoding="ascii")
+    code = text.split("<<'PY' | magma -bn\n", 1)[1].split("\nPY\n", 1)[0]
     assertion = next(node for node in ast.parse(code).body if isinstance(node, ast.Assert))
     exec(compile(ast.Module(body=[assertion], type_ignores=[]), str(readme), "exec"),
          {"count": certified, "key": None})
+
+    open_count = sum(open_by_bound.values())
+    summary = f"The Mordell-Weil shards contain {certified:,} certified bases and {open_count:,} open rows."
+    assert summary in text.splitlines(), summary
+    table = ["| Completed search bound | Open rows |", "| --- | ---: |"]
+    table.extend(f"| {bound} | {open_by_bound[bound]:,} |" for bound in sorted(open_by_bound.keys() - {None}))
+    table.append(f"| No completed bound recorded | {open_by_bound[None]:,} |")
+    assert "\n".join(table) in text.split("\n\n"), "\n".join(table)
 
 
 def check_tabulated_arithmetic(values, order, descent_dimensions):
@@ -83,6 +93,7 @@ def test_f2_census_tables():
     l_rows = unique_rows("l-polynomials.csv.gz", "L_function_id", "L_function", 180275)
     l_keys = set(l_rows)
     open_rows = {}
+    open_by_bound = Counter()
     p2_rows = unique_rows("p2-polynomials.csv.gz", "P2_id", "P2", 145988)
     keys = set()
     certified = 0
@@ -109,6 +120,7 @@ def test_f2_census_tables():
                     assert mw["search_bound"] is None, mw["key"]
             else:
                 assert mw["basis"] is mw["gram_upper"] is mw["certification_method"] is None, mw["key"]
+                open_by_bound[mw["search_bound"]] += 1
                 open_rows[mw["key"]] = (values, int(l_rows[row["L_function_id"]]["analytic_rank"]),
                                         int(p2_rows[row["P2_id"]]["br_disc"]))
             if "kind" in mw:
@@ -165,7 +177,7 @@ def test_f2_census_tables():
     assert brauer_exact == 1382134, brauer_exact
     assert sha2_exact == 1382385, sha2_exact
     assert gram_exact == 1377147, gram_exact
-    check_readme_basis_count(certified)
+    check_readme_basis_counts(certified, open_by_bound)
     assert exclusions == 751, exclusions
     assert open_splits == 0, open_splits
     with gzip.open(DATA / "f2/quasi-elliptic.jsonl.gz", "rt", encoding="ascii") as source:
