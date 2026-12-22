@@ -211,7 +211,7 @@ All 32 bases passed the same auditor on the release equations.
 The December 22 collection adds 1,063 distinct bases from the degree-five search at `993187fb2ac430b93565a2a14ffaacb9c2b2e027` and one from the supersingular multisection continuation at `e42907d1f67def1a959f65225c65a0394a8fa292`.
 One key returned by both searches uses the degree-five generator.
 The auditor at `774f152c703a6e2c75e08791ce2c88c45c377096` verified both runs on the release equations.
-The collection archive has SHA-256 `3fac2656aca602f8e8f3089d1161230a6eb4e65d88aa452c3e1bb60fcf47ae`.
+The collection archive has SHA-256 `3fac2656aca602f8e8f3089d1161230a6eb4e4e65d88aa452c3e1bb60fcf47ae`.
 Exclusion records keep `basis_status=open`, `basis=null`, and `gram_upper=null`.
 Their exact Sha order and regulator belong to `arithmetic.csv.gz`.
 
