@@ -28,8 +28,8 @@ Install git-lfs before cloning to retrieve the files.
 | `f2/ns-gram.jsonl.gz` | 1397598 | Census key |
 | `f2/mw-00.jsonl.gz` through `mw-03.jsonl.gz` | 1397598 | Census key, across all shards |
 | `f2/quasi-elliptic.jsonl.gz` | 680 | Quasi-elliptic census key |
-| `f2/mw-lattice.jsonl.gz` | 18 | Basis-open rank-two census key |
-| `f2/sha-candidates.jsonl.gz` | 43060 | Basis-open census key and Sha order |
+| `f2/mw-lattice.jsonl.gz` | 4 | Basis-open rank-two census key |
+| `f2/sha-candidates.jsonl.gz` | 39775 | Basis-open census key and Sha order |
 
 ## Fibrations
 
@@ -151,8 +151,8 @@ A pairing defect is recorded only when the residue pairing was computed.
 ## Neron-Severi Gram matrices
 
 The Gram companion records the divisor intersection pairing on the Neron-Severi group over F_2.
-It gives 1,377,147 exact Gram matrices and 20,451 open records.
-Of the open records, 20,440 lack a certified Mordell-Weil basis.
+It gives 1,378,587 exact Gram matrices and 19,011 open records.
+Of the open records, 19,000 lack a certified Mordell-Weil basis.
 For the other 11, a fibre component remains unidentified.
 
 - `key` is the integer census key.
@@ -165,14 +165,15 @@ The companion starts with the checked `grams-only.jsonl.gz` matrices and `withou
 The SHA-256 values of these input files are `fb30cf22481c8b4332c97d3ad1ede8e6a4f1ccd8f95e3a43d490b2cae5784d17` and `462eb917e6921ad60b75cf29c591e10470adea58b6560f1ea08d336b3928d12c`, respectively.
 The orbit solver at `0f71fe39d74e6cdfdedffced11c9f17141567d3a` extends this export with a checked matrix for each of the 19 bases from the December 19 multisection pilot.
 The same solver supplies checked matrices for the 32 bases collected on December 21 and the 1,064 bases collected on December 22.
+It also supplies the 1,440 matrices added on December 23.
 The export assembles the divisor lattice from certified sections, torsion, and fibre components.
 It checks the resulting ranks and discriminants against the release tables.
 The release check matches one Gram record to every elliptic census key in order.
 
 ## Mordell-Weil bases
 
-The Mordell-Weil shards contain 1,377,158 certified bases and 20,440 open rows.
-Of the open rows, 751 carry a complete-search exclusion record.
+The Mordell-Weil shards contain 1,378,598 certified bases and 19,000 open rows.
+Of the open rows, 709 carry a complete-search exclusion record.
 A further 142 have an exact Sha order and regulator proved by descent or combined arithmetic methods.
 No Sha and regulator split remains.
 A basis generates the free quotient of E(F_2(s/t)) by its torsion subgroup.
@@ -185,10 +186,10 @@ For the same `key`, the `regulator` column in [`data/f2/arithmetic.csv.gz`](f2/a
 
 | Completed search bound | Open rows |
 | --- | ---: |
-| 4 | 19,170 |
-| 5 | 637 |
+| 4 | 17,825 |
+| 5 | 568 |
 | 6 | 206 |
-| 7 | 427 |
+| 7 | 401 |
 | No completed bound recorded | 0 |
 
 - `key`: Reference to `fibrations.key`, using key encoding version 1 over F_2.
@@ -213,7 +214,7 @@ in rank zero and the same Shioda normalization as above.
 
 Complete-search certificates combine a covering bound with saturation and division checks.
 Rank-one certificates use the section's height and the possible regulators to prove that its index is one.
-The 140,289 rows with `certification_method=external-f2-magma-audit-v1` contain bases found by external section searches and independently verified in Magma.
+The 141,729 rows with `certification_method=external-f2-magma-audit-v1` contain bases found by external section searches and independently verified in Magma.
 The December 19 multisection pilot supplied 19 of these bases.
 It used search code at `a902bd6aec160e190671a552624e98384ecf35e3` and the auditor at `774f152c703a6e2c75e08791ce2c88c45c377096`.
 The pilot receipt archive has SHA-256 `a5436f73c1fc62491df72180bfff07b3b34f6c3ccfeac20867717d336d79b953`.
@@ -227,6 +228,10 @@ The auditor at `774f152c703a6e2c75e08791ce2c88c45c377096` verified both runs on 
 The collection archive has SHA-256 `3fac2656aca602f8e8f3089d1161230a6eb4e4e65d88aa452c3e1bb60fcf47ae`.
 Exclusion records keep `basis_status=open`, `basis=null`, and `gram_upper=null`.
 Their exact Sha order and regulator belong to `arithmetic.csv.gz`.
+
+The December 23 release adds 1,426 rank-one bases from the multisection searches at `3a0a178342fb9479252a2414f99228206d366380`, `bff266db5dcf0915142de668b67037d15d079b1c`, and `71910d156ed2d226cce82ad9c09133ac7d094c66`.
+It also adds 14 rank-two bases from the multisection search at `f7bb377e47cc3355da2938fc4810f636bc5dfeb7`.
+The auditor at `774f152c703a6e2c75e08791ce2c88c45c377096` verified all 1,440 bases on the release equations.
 
 Every certified basis can be checked with `FibrationMordellWeilBasis` in
 [`magma/arithmetic/mw_basis.m`](../magma/arithmetic/mw_basis.m).
@@ -260,7 +265,7 @@ for path in sorted(Path("data/f2").glob("mw-[0-9][0-9].jsonl.gz")):
                   'j in [i..Ncols(result`Gram)], i in [1..Nrows(result`Gram)]] '
                   f'eq [Rationals() | {gram}];')
             count += 1
-assert count == (1377158 if key is None else 1), count
+assert count == (1378598 if key is None else 1), count
 print('quit;')
 PY
 }
@@ -268,13 +273,13 @@ verify_f2_bases 4260000
 ```
 
 The last command checks one row.
-Run `verify_f2_bases` without an argument to check all 1,377,158 certified rows.
+Run `verify_f2_bases` without an argument to check all 1,378,598 certified rows.
 Exact saturation can be expensive.
 
 ## Lattices without section bases
 
 `f2/mw-lattice.jsonl.gz` records abstract rank-two Mordell-Weil lattices whose section bases remain open.
-It has 14 `unique` records and 4 `finite-list` records, ordered by `key`.
+It has 1 `unique` record and 3 `finite-list` records, ordered by `key`.
 A finite list contains the true lattice, without claiming that every survivor occurs geometrically.
 A unique lattice does not supply section coordinates.
 These records leave `basis_status=open` and do not supply divisor bases for Neron-Severi exports.
@@ -311,7 +316,7 @@ Equality survives this bound.
 ## Sha candidate evidence
 
 `f2/sha-candidates.jsonl.gz` has one record per `(key, order)` for every basis-open key, including keys whose starting set is a singleton.
-There are 20,440 keys, with 20,440 retained orders and 22,620 excluded orders.
+There are 19,000 keys, with 19,000 retained orders and 20,775 excluded orders.
 Records are ordered by numeric key, then order.
 Each key has exactly one `retained` record, equal to `arithmetic.sha_order`.
 Every other record is `excluded`, with one or more reasons.
