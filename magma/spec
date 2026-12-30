@@ -7,6 +7,15 @@
     enumeration/f3.m
     models/minimality.m
     models/classification.m
+    models/local.m
+    lfunction/trace_tables.m
+    lfunction/lfun.m
+    invariants/torsion.m
+    invariants/invariants.m
+    invariants/candidates.m
+    arithmetic/mw_basis.m
+    arithmetic/sha2.m
     records/files.m
+    records/records.m
     enumeration/census.m
 }

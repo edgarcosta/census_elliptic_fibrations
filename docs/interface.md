@@ -1,7 +1,8 @@
 # Interface
 
 The public intrinsics count model orbits and normalized equations, list
-representatives, and test individual equations. Attach `spec` before calling them.
+representatives, test individual equations, and compute ordinary two-descent.
+Attach `spec` before calling them.
 The [README](../README.md) gives installation and initial examples.
 
 ## Rings and models
@@ -205,6 +206,45 @@ false
 
 The [mathematics](mathematics.md#local-minimality) gives the divisibility
 criterion and explains why finitely many candidate places suffice.
+
+## Signed L-polynomials
+
+`FibrationLPolynomial(E)` returns the signed L-polynomial record of an
+everywhere minimal elliptic K3 model over `GF(2)(t)` or `GF(3)(t)`.
+The record includes the polynomial, degree, sign, lower coefficients and trace
+sums.
+## Ordinary two-descent and Sha[2]
+
+> **OrdinaryTwoDescent** (E :: *CrvEll[FldFunRat]*) -> *RngIntElt*, *RngIntElt*, *SeqEnum*
+
+The dimensions f and v of the Frobenius and Verschiebung Selmer groups,
+followed by representatives for a basis of S_V on the normalized curve.
+The curve must be ordinary over GF(2)(t).
+
+> **OrdinaryResiduePairing** (E :: *CrvEll[FldFunRat]* : Precision := 180,
+> Column := 0) -> *AlgMatElt*, *RngIntElt*, *RngIntElt*
+
+The alternating residue matrix on S_V, followed by f and v.
+The curve must be ordinary over GF(2)(t), with polynomial coefficients
+of degrees at most `[2, 4, 6, 8, 12]`.
+`Precision` sets the local completion precision; insufficient precision
+raises an error. The default `Column := 0` computes all columns.
+When v = 2, `Column := 1` or `2` computes one column and recovers the
+full matrix by alternation. A single column is rejected in other dimensions.
+
+> **Sha2Candidates** (ordinary :: *BoolElt*, f :: *RngIntElt*, v :: *RngIntElt*,
+> rank :: *RngIntElt*, orders :: *SeqEnum* : Defect := -1) -> *Tup*
+
+The tuple `<status, dimensions, defects, surviving orders>`.
+For ordinary curves, supply complete Selmer dimensions f and v, the
+established Mordell-Weil rank, and a list containing the finite Sha order.
+The default `Defect := -1` enumerates feasible even defects; an explicit
+defect must be the rank of a completed residue pairing.
+Status `exact` means one dimension survives, and `bound` means several survive.
+For `ordinary = false`, the status is `not_applicable`, dimensions and defects
+are empty, and the orders are unchanged; f, v and rank are unused.
+
+See the [theorem, normalization, and exactness conditions](../magma/arithmetic/sha2.md).
 
 ## Progress messages
 
