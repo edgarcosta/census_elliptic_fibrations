@@ -235,6 +235,10 @@ The auditor at `774f152c703a6e2c75e08791ce2c88c45c377096` verified all 1,440 bas
 
 The December 30 release adds 12,040 rank-one bases and 2 rank-two bases from the section searches collected between December 23 and December 28.
 The same auditor verified all 12,042 bases on the release equations.
+The release contains every collected basis that had passed a separate check and whose key was open in the December 23 release.
+The lists of the 10,864 keys selected first and the 1,178 selected second have SHA-256 `d474094770ad5ff83062812e6031a16cdc13b701070621e1618236f466bda43b` and `07bb4f334ccd10655148f54ff2ff591fb12e6ae9fafe19719e08e38c8d7c4152`, respectively.
+The bases, height pairings, and torsion points come from two JSON files of audited records, which name the search run for each key and cover 606 runs.
+These files have SHA-256 `09447097cc16f32a2b24ab71f13a936d8e0484db5975e5973075d4c3307bed15` and `13b3ac07084264f3941ed1a375ab49d758a3b4d3371728282a8623dae13c7e49`, in the same order.
 
 Every certified basis can be checked with `FibrationMordellWeilBasis` in
 [`magma/arithmetic/mw_basis.m`](../magma/arithmetic/mw_basis.m).
